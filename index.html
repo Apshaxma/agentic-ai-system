@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agentic AI System</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --border: #2a2d3e;
+      --accent: #7c6af7;
+      --accent-dim: #4a43a0;
+      --text: #e2e4f0;
+      --muted: #6b7090;
+      --success: #4ade80;
+      --warn: #facc15;
+      --error: #f87171;
+      --running: #60a5fa;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    header p { color: var(--muted); margin-top: .4rem; font-size: .95rem; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      width: 100%;
+      max-width: 780px;
+      margin-bottom: 1.5rem;
+    }
+
+    label { display: block; font-size: .85rem; color: var(--muted); margin-bottom: .5rem; }
+
+    textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: .75rem 1rem;
+      font-size: .95rem;
+      font-family: inherit;
+      resize: vertical;
+      min-height: 90px;
+      outline: none;
+      transition: border-color .2s;
+    }
+    textarea:focus { border-color: var(--accent); }
+
+    .row { display: flex; gap: .75rem; margin-top: .75rem; align-items: center; }
+
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: .65rem 1.4rem;
+      font-size: .9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .2s, opacity .2s;
+    }
+    button:hover:not(:disabled) { background: var(--accent-dim); }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+
+    #clear-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    #clear-btn:hover { border-color: var(--accent); color: var(--text); }
+
+    #examples { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+    .chip {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 20px;
+      padding: .3rem .8rem;
+      font-size: .8rem;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .chip:hover { border-color: var(--accent); color: var(--text); }
+
+    #log-card { display: none; }
+    #log-card.visible { display: block; }
+
+    .log-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: .75rem;
+    }
+    .log-header span { font-size: .85rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+    .badge {
+      font-size: .75rem;
+      padding: .2rem .6rem;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+    .badge.running { background: #1e3a5f; color: var(--running); }
+    .badge.done    { background: #14532d; color: var(--success); }
+    .badge.error   { background: #450a0a; color: var(--error); }
+
+    #log {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      font-size: .82rem;
+      line-height: 1.7;
+      max-height: 340px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .line-success { color: var(--success); }
+    .line-fail    { color: var(--error); }
+    .line-running { color: var(--running); }
+    .line-warn    { color: var(--warn); }
+    .line-done    { color: var(--accent); font-weight: 700; }
+    .line-default { color: var(--text); }
+
+    #result-card { display: none; }
+    #result-card.visible { display: block; }
+    #result-card h2 { font-size: 1rem; font-weight: 600; margin-bottom: .75rem; color: var(--accent); }
+    #result {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      font-size: .9rem;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 500px;
+      overflow-y: auto;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 14px; height: 14px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      vertical-align: middle;
+      margin-right: .4rem;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+   footer {
+  color: var(--muted);
+  font-size: .78rem;
+  margin-top: 2rem;
+  text-align: center;
+}
+
+#result h2{
+    color:#7c6af7;
+    margin:18px 0 10px;
+}
+
+#result h3{
+    color:#9ca3ff;
+    margin:14px 0 8px;
+}
+
+#result ul{
+    margin:10px 0 10px 22px;
+}
+
+#result li{
+    margin-bottom:6px;
+}
+
+#result hr{
+    border:none;
+    border-top:1px solid #333;
+    margin:18px 0;
+}
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>⚡ Agentic AI System</h1>
+  <p>Production-grade agentic pipeline — no LangChain, no CrewAI</p>
+</header>
+
+<!-- Input card -->
+<div class="card">
+  <label for="query">Enter your request</label>
+  <textarea id="query" placeholder="e.g. Research Tesla's latest AI developments, compare with OpenAI, and write a LinkedIn post."></textarea>
+
+  <div id="examples">
+    <div class="chip" onclick="setExample(this)">Tesla vs OpenAI LinkedIn post</div>
+    <div class="chip" onclick="setExample(this)">Summarise AI chip market trends 2024</div>
+    <div class="chip" onclick="setExample(this)">Research Mistral AI and write an executive brief</div>
+    <div class="chip" onclick="setExample(this)">Compare GPT-4o and Gemini 1.5 Pro</div>
+  </div>
+
+  <div class="row">
+    <button id="run-btn" onclick="runPipeline()">▶ Run Pipeline</button>
+    <button id="clear-btn" onclick="clearAll()">Clear</button>
+    <span id="status-text" style="font-size:.85rem; color:var(--muted);"></span>
+  </div>
+</div>
+
+<!-- Live log card -->
+<div class="card" id="log-card">
+  <div class="log-header">
+    <span>Live Pipeline Log</span>
+    <span class="badge running" id="status-badge"><span class="spinner"></span>Running</span>
+  </div>
+  <div id="log"></div>
+</div>
+
+<!-- Final result card -->
+<div class="card" id="result-card">
+  <h2>📄 Final Output</h2>
+  <div id="result"></div>
+</div>
+
+<footer>Built with FastAPI + asyncio — manual orchestration, zero agent frameworks.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script>
+const EXAMPLE_QUERIES = {
+    "Tesla vs OpenAI LinkedIn post":
+        "Research Tesla's latest AI developments, compare them with OpenAI, summarize the key differences, and write a LinkedIn post.",
+    "Summarise AI chip market trends 2024":
+        "Research the AI chip market trends in 2024 including NVIDIA, AMD, and Intel, then write a concise executive summary.",
+    "Research Mistral AI and write an executive brief":
+        "Research Mistral AI — their models, funding, and competitive position — and write a 300-word executive brief.",
+    "Compare GPT-4o and Gemini 1.5 Pro":
+        "Compare GPT-4o and Gemini 1.5 Pro across capabilities, pricing, and use cases, then produce a structured comparison report."
+};
+
+function setExample(el) {
+
+    const queryBox = document.getElementById("query");
+
+    queryBox.value = EXAMPLE_QUERIES[el.innerText.trim()] || el.innerText.trim();
+
+    queryBox.focus();
+
+}
+
+function clearAll() {
+    document.getElementById("query").value = "";
+    document.getElementById("log").innerHTML = "";
+    document.getElementById("result").innerHTML = "";
+    document.getElementById("log-card").classList.remove("visible");
+    document.getElementById("result-card").classList.remove("visible");
+    document.getElementById("status-text").textContent = "";
+    setRunning(false);
+}
+
+function setRunning(v) {
+    document.getElementById("run-btn").disabled = v;
+}
+
+function appendLog(line) {
+
+    const log = document.getElementById("log");
+
+    const div = document.createElement("div");
+
+    div.textContent = line;
+
+    if (line.includes("SUCCESS") || line.includes("✔") || line.includes("✅"))
+        div.className = "line-success";
+    else if (line.includes("FAILED") || line.includes("❌"))
+        div.className = "line-fail";
+    else if (line.includes("RUNNING") || line.includes("🔄"))
+        div.className = "line-running";
+    else if (line.includes("Retry") || line.includes("⚠"))
+        div.className = "line-warn";
+    else
+        div.className = "line-default";
+
+    log.appendChild(div);
+
+    log.scrollTop = log.scrollHeight;
+}
+
+function showFinalResult(text) {
+
+    const card = document.getElementById("result-card");
+    const el = document.getElementById("result");
+
+    el.innerHTML = marked.parse(text);
+
+    card.classList.add("visible");
+}
+
+async function runPipeline() {
+
+    const query = document.getElementById("query").value.trim();
+
+    if (!query) {
+
+        alert("Please enter a query.");
+
+        return;
+    }
+
+    clearAll();
+
+    document.getElementById("query").value = query;
+
+    setRunning(true);
+
+    document.getElementById("log-card").classList.add("visible");
+
+    document.getElementById("status-text").textContent = "Running...";
+
+    const badge = document.getElementById("status-badge");
+
+    badge.className = "badge running";
+
+    badge.innerHTML = '<span class="spinner"></span>Running';
+
+    try {
+
+        const response = await fetch("/run", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                query
+            })
+
+        });
+
+        const reader = response.body.getReader();
+
+        const decoder = new TextDecoder();
+
+        let buffer = "";
+
+        while (true) {
+
+            const {
+                value,
+                done
+            } = await reader.read();
+
+            if (done) break;
+
+            buffer += decoder.decode(value, {
+                stream: true
+            });
+
+            const lines = buffer.split("\n");
+
+            buffer = lines.pop();
+
+            for (const line of lines) {
+
+                if (!line.startsWith("data:")) continue;
+
+                const msg = line.substring(5).trim();
+
+                if (msg === "[DONE]") {
+
+                    appendLog("✅ Pipeline finished.");
+
+                    badge.className = "badge done";
+
+                    badge.innerHTML = "✔ Done";
+
+                    document.getElementById("status-text").textContent = "Complete";
+
+                    try {
+
+                        const r = await fetch("/result");
+
+                        const json = await r.json();
+
+                        showFinalResult(json.result);
+
+                    } catch (e) {
+
+                        showFinalResult("Unable to load report.");
+
+                    }
+
+                } else {
+
+                    appendLog(msg);
+
+                }
+
+            }
+
+        }
+
+    } catch (err) {
+
+        appendLog(err.message);
+
+        badge.className = "badge error";
+
+        badge.innerHTML = "✖ Error";
+
+    }
+
+    setRunning(false);
+
+}
+</script>
+</body>
+</html>
