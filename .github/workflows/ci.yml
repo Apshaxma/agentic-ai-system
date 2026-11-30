@@ -1,0 +1,53 @@
+name: Engineering checks
+
+on:
+  pull_request:
+  push:
+    branches: [main, upgrade/v2]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@94527f2e458b27549849d47d273a16bec83a01e9 # v7
+        with:
+          version: "0.13.0"
+          python-version: ${{ matrix.python }}
+      - run: uv sync --locked
+      - run: uv run --locked ruff check . && uv run --locked ruff format --check .
+      - run: uv run --locked mypy
+      - run: uv run --locked pytest --cov --cov-branch --cov-report=term-missing --cov-fail-under=85
+      - if: matrix.python == '3.12'
+        run: |
+          uv export --locked --no-dev --no-emit-project --quiet -o /tmp/engine-runtime.txt
+          uv run --locked pip-audit --strict --require-hashes --disable-pip -r /tmp/engine-runtime.txt
+      - if: matrix.python == '3.12'
+        run: |
+          uv run --locked --group browser playwright install --with-deps --only-shell chromium
+          uv run --locked --group browser pytest verification -q
+
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - run: docker build --tag agentic-ai-system:ci .
+      - name: Smoke test loopback container
+        run: |
+          docker run --rm -d --name agentic-ci -p 127.0.0.1:18765:8000 agentic-ai-system:ci
+          trap 'docker logs agentic-ci; docker stop agentic-ci' EXIT
+          curl --fail --silent --show-error --retry 12 --retry-all-errors --retry-delay 1 http://127.0.0.1:18765/health
+          curl --fail --silent --show-error --max-time 15 -H 'Content-Type: application/json' \
+            -d '{"example":true}' http://127.0.0.1:18765/run | tee /tmp/engine-sse.txt
+          grep -q '"kind":"run_finished".*"status":"succeeded"' /tmp/engine-sse.txt

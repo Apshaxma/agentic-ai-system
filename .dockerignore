@@ -1,0 +1,15 @@
+*
+!Dockerfile
+!pyproject.toml
+!uv.lock
+!*.py
+!index.html
+!agents/
+!agents/*.py
+!utils/
+!utils/*.py
+!static/
+!static/*.js
+!static/*.css
+!examples/
+!examples/*.json

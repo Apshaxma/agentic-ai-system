@@ -1,0 +1,54 @@
+:root{color-scheme:dark;--bg:#10161b;--panel:#172127;--line:#344650;--text:#edf3ef;--muted:#aebfbe;--accent:#a9f2cb;--soft:#233239;font-family:system-ui,sans-serif;background:var(--bg);color:var(--text)}
+*{box-sizing:border-box}
+body{max-width:1550px;margin:0 auto;padding:2.2rem clamp(1rem,4vw,3rem)}
+[hidden]{display:none!important}
+.masthead{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:2.2rem}
+h1,h2,p{margin:0}
+h1{font-size:clamp(1.9rem,4vw,3.2rem);letter-spacing:-.055em;line-height:1.05}
+h2{font-size:1.13rem;letter-spacing:-.015em;margin-bottom:.65rem}
+p{line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
+.masthead p{margin-top:.55rem}
+.engine-status{display:grid;gap:.3rem;text-align:right;flex-shrink:0}
+#provider{font-size:.78rem;color:var(--muted)}
+.connection,.node-status{font: .78rem ui-monospace,monospace;color:var(--accent)}
+main{display:grid;grid-template-columns:minmax(255px,300px) minmax(0,1fr);gap:1rem}
+aside,.workspace,.details-grid{display:grid;align-content:start;gap:1rem;min-width:0}
+.details-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.1rem;min-width:0}
+form{display:grid;gap:.55rem}
+label{font-size:.86rem;color:var(--muted);font-weight:650}
+textarea,select{max-width:100%;font:inherit;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:7px;padding:.6rem}
+textarea{resize:vertical}
+button{border:1px solid transparent;color:#10261b;background:var(--accent);padding:.55rem .75rem;border-radius:7px;font:650 .85rem system-ui;cursor:pointer}
+button:hover{filter:brightness(1.14)}
+button:disabled{opacity:.5;cursor:default}
+button.secondary{background:var(--soft);border-color:var(--line);color:var(--text)}
+button:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.actions,.section-heading,.timeline{display:flex;align-items:center;gap:.55rem}
+.actions{flex-wrap:wrap;margin-top:.35rem}
+.section-heading{justify-content:space-between;align-items:start}
+.section-heading button{flex-shrink:0}
+#error{margin-top:.6rem;color:#ffc1b6}
+#history,#events{list-style:none;padding:0;margin:0;max-height:385px;overflow:auto}
+#history button,#events button{width:100%;text-align:left;background:transparent;color:var(--text);border-color:var(--line);margin-top:.4rem;overflow-wrap:anywhere}
+#history button[aria-current=true],#events button[aria-current=true]{border-color:var(--accent)}
+#graph-scroll{overflow:auto;margin:.9rem 0}
+#graph{min-height:140px;display:flex;align-items:flex-start;gap:24px;position:relative;width:max-content;min-width:100%;padding:16px 8px}
+#graph.long-edges{padding-bottom:40px}
+.graph-layer{display:grid;gap:12px;width:143px;flex-shrink:0;z-index:1}
+.node{min-height:68px;border-color:var(--line);background:var(--bg);color:var(--text);text-align:left;overflow-wrap:anywhere}
+.node[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.node-status{display:block;margin-top:.45rem;color:var(--muted)}
+.node[data-status=succeeded] .node-status,.node[data-status=running] .node-status{color:var(--accent)}
+.node[data-status=failed] .node-status,.node[data-status=cancelled] .node-status{color:#ffc1b6}
+.node[data-status=waiting_approval] .node-status,.node[data-status=retry_wait] .node-status{color:#ffd792}
+.edges{position:absolute;inset:0;pointer-events:none}
+.edges path{fill:none;stroke:#77948f;stroke-width:1.5}
+.timeline{border-top:1px solid var(--line);padding-top:.75rem}
+.timeline input{min-width:48px;flex:1;accent-color:var(--accent)}
+.timeline output{color:var(--muted);font-size:.8rem;white-space:nowrap}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:24rem;overflow:auto;padding:.7rem;background:var(--bg);border-radius:7px;color:var(--text);font: .84rem/1.55 ui-monospace,monospace}
+#approval{border-top:1px solid var(--line);padding-top:.6rem;margin-top:.75rem}
+details{margin:.65rem 0}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}aside{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:575px){aside,.details-grid{grid-template-columns:minmax(0,1fr)}.timeline label{display:none}}

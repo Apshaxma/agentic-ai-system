@@ -1,0 +1,22 @@
+{
+  "research": {
+    "query": "How should a campus choose between rooftop solar and a share in offshore wind?",
+    "sources": [
+      "Illustrative campus solar briefing\nRooftop solar production is highest during daylight and varies with shade.\nA site survey should check roof condition, usable area, and grid interconnection.",
+      "Illustrative offshore wind briefing\nOffshore wind production varies with wind conditions and can continue at night.\nA procurement comparison should include transmission costs and contract terms."
+    ]
+  },
+  "document": {
+    "query": "What decisions and follow-ups should the reliability team take from this incident?",
+    "sources": [
+      "Synthetic incident note\nAt 09:10 a document-indexing worker backlog crossed 6,000 jobs.\nThe operator paused scheduled imports at 09:24.\nThe queue returned to normal at 10:05.\nAction: add a queue-age alert and rehearse import pause before the next bulk upload."
+    ]
+  },
+  "report": {
+    "query": "Prepare a weekly service reliability brief from the supplied operational notes.",
+    "sources": [
+      "Synthetic reliability log\nThe API met its 99.9% availability target in the reporting window.\nTwo alerts fired during a database maintenance exercise.\nNext action: record observed failover duration in the runbook.",
+      "Synthetic customer support digest\nThree tickets reported delayed exports.\nSupport linked the delays to a stalled queue consumer.\nNext action: publish the export queue-age metric."
+    ]
+  }
+}

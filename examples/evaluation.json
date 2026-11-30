@@ -1,0 +1,23 @@
+{
+  "research": [
+    ["daylight", "daytime", "day light"],
+    ["shade", "shading"],
+    ["interconnection", "grid connection"],
+    ["night", "overnight"],
+    ["transmission"],
+    ["contract"]
+  ],
+  "document": [
+    ["6,000", "6000"],
+    ["09:24", "9:24"],
+    ["10:05"],
+    ["queue-age", "queue age"]
+  ],
+  "report": [
+    ["99.9"],
+    ["two alerts", "2 alerts"],
+    ["failover"],
+    ["three tickets", "3 tickets"],
+    ["queue-age", "queue age"]
+  ]
+}

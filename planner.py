@@ -1,51 +1,86 @@
-"""
-planner.py
-Fast deterministic planner.
-"""
+"""Trusted workflow templates for research, document analysis and reporting."""
 
-from task import Task, TaskType
-from utils.logger import get_logger
+from __future__ import annotations
 
-log = get_logger(__name__)
+from pathlib import Path
+from typing import Literal
+
+from pydantic import TypeAdapter
+
+from task import Schema, TaskSpec, Text, Workflow
+
+WorkflowName = Literal["research", "document", "report"]
+
+
+class Example(Schema):
+    query: Text
+    sources: tuple[Text, ...]
+
+
+EXAMPLES = TypeAdapter(dict[str, Example]).validate_json(
+    (Path(__file__).resolve().parent / "examples" / "sources.json").read_bytes()
+)
 
 
 class Planner:
-
-    async def plan(self, query: str):
-
-        log.info("Planner started — %s", query)
-
-        retrieve = Task(
-            type=TaskType.RETRIEVE,
-            description=f"Research: {query}",
-            dependencies=[],
-        )
-
-        analyze = Task(
-            type=TaskType.ANALYZE,
-            description=f"Analyze information about: {query}",
-            dependencies=[retrieve.id],
-        )
-
-        write = Task(
-            type=TaskType.WRITE,
-            description=f"Write final report about: {query}",
-            dependencies=[analyze.id],
-        )
-
-        validate = Task(
-            type=TaskType.VALIDATE,
-            description="Validate final report",
-            dependencies=[write.id],
-        )
+    def plan(
+        self,
+        query: str,
+        workflow: WorkflowName = "research",
+        document: str | None = None,
+        *,
+        example: bool = False,
+    ) -> Workflow:
+        sources: tuple[str | None, ...]
+        if example:
+            query = EXAMPLES[workflow].query
+            sources = EXAMPLES[workflow].sources
+        elif document is not None:
+            sources = (document,)
+        elif workflow == "document":
+            raise ValueError("Supply document text or load the example")
+        else:
+            sources = (None,)
 
         tasks = [
-            retrieve,
-            analyze,
-            write,
-            validate,
+            TaskSpec(
+                id=f"source-{index}",
+                handler="retrieve",
+                description=f"Review source {index}",
+                source=source,
+            )
+            for index, source in enumerate(sources, start=1)
         ]
-
-        log.info("Planner created %d tasks", len(tasks))
-
-        return tasks
+        tasks.extend(
+            (
+                TaskSpec(
+                    id="analyze",
+                    handler="analyze",
+                    description="Compare evidence and extract findings",
+                    dependencies=tuple(task.id for task in tasks),
+                ),
+                TaskSpec(
+                    id="write",
+                    handler="write",
+                    description="Write report",
+                    dependencies=("analyze",),
+                ),
+                TaskSpec(
+                    id="validate",
+                    handler="validate",
+                    description="Check report structure",
+                    dependencies=("write",),
+                ),
+            )
+        )
+        if workflow == "report":
+            tasks.append(
+                TaskSpec(
+                    id="export",
+                    handler="export_report",
+                    kind="tool",
+                    description="Save report locally",
+                    dependencies=("write", "validate"),
+                )
+            )
+        return Workflow(name=workflow, query=query, tasks=tuple(tasks))

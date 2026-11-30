@@ -1,501 +1,73 @@
-# Architecture — Agentic AI System
+# Architecture
 
-## Overview
+The engine is a Python library composed by an optional local FastAPI application. The planner and registry decide what may execute. The scheduler decides when it can execute.
 
-The Agentic AI System is a lightweight multi-agent orchestration framework built using **Python**, **FastAPI**, and **AsyncIO**. The system accepts a complex user request, decomposes it into dependency-aware tasks, executes them using specialized agents, streams intermediate progress to the client using **Server-Sent Events (SSE)**, and gracefully recovers from failures using retry logic.
-
-Unlike frameworks such as LangChain or CrewAI, this project implements the orchestration layer manually to demonstrate a clear understanding of task scheduling, dependency management, asynchronous execution, batching, and inter-agent communication.
-
----
-
-# High-Level Architecture
-
-```
-                           +----------------------+
-                           |      Web Client      |
-                           | (Browser / API User) |
-                           +----------+-----------+
-                                      |
-                             POST /run (Query)
-                                      |
-                                      ▼
-                     +-------------------------------+
-                     |        FastAPI Server         |
-                     |           app.py             |
-                     +---------------+--------------+
-                                     |
-                                     ▼
-                          +--------------------+
-                          |      Planner       |
-                          |   planner.py       |
-                          +--------------------+
-                                     |
-                        Creates Ordered Task Graph
-                                     |
-                                     ▼
-                  +------------------------------------+
-                  |      Manual Batch Builder          |
-                  |      utils/batching.py             |
-                  +------------------------------------+
-                                     |
-                         Dependency-aware batches
-                                     |
-                                     ▼
-                  +------------------------------------+
-                  |        Orchestrator                |
-                  |      orchestrator.py              |
-                  +------------------------------------+
-                                     |
-          -------------------------------------------------------
-          |                     |                     |           |
-          ▼                     ▼                     ▼           ▼
- +----------------+   +----------------+   +----------------+  +----------------+
- | RetrieverAgent |   | AnalyzerAgent  |   |  WriterAgent   |  | ValidatorAgent |
- +----------------+   +----------------+   +----------------+  +----------------+
-          |                     |                     |                  |
-          ---------------------------------------------------------------
-                                     |
-                                     ▼
-                          ExecutionState Queue
-                           (asyncio.Queue)
-                                     |
-                                     ▼
-                              SSE Streamer
-                             streamer.py
-                                     |
-                                     ▼
-                              Browser Updates
+```mermaid
+flowchart LR
+    Browser["Dashboard and history player"] <-->|"JSON and SSE"| API["FastAPI transport"]
+    API --> Planner["Trusted workflow templates"]
+    Planner --> Engine["AsyncIO DAG engine"]
+    API --> Engine
+    Engine --> Store[("SQLite checkpoints and event journal")]
+    API --> Store
+    Engine --> Agents["Agent registry"]
+    Agents --> Providers["Mock / Ollama / compatible provider"]
+    Engine --> Approval["Persistent approval gate"]
+    Approval --> Tools["Tool registry"]
+    Tools --> Artifact["Local text export"]
 ```
 
----
+## Scheduling and state
 
-# Execution Flow
+`utils/graph.py` indexes nodes by ID, builds child lists, counts incoming edges, and processes zero-indegree vertices in queue order. Each edge is visited once. Time and memory are `O(V + E)`. The graph rejects duplicate or missing IDs and detects a cycle when the queue exhausts before every vertex is emitted.
 
-## Step 1 — User Request
+`orchestrator.py` scans the ordered graph after task completion, approval, or a retry deadline. A node starts as soon as every direct prerequisite succeeds and capacity permits. The earlier batch barrier is gone. A failed, skipped, or cancelled prerequisite skips the dependent node and the effect propagates through the graph. Independent branches continue. A scan costs `O(V + E)` plus checkpoint deserialization. Workflows are bounded at 48 nodes. The scheduler favors simple whole-graph readiness scans over maintaining a second, mutable dependency index. Under many completions the scan cost repeats.
 
-The user submits a complex instruction through the web interface.
-
-Example:
-
-```
-Research Tesla AI,
-compare it with OpenAI,
-write a LinkedIn post,
-validate the report.
-```
-
-The request is sent to the FastAPI backend.
-
----
-
-## Step 2 — Planning
-
-The Planner sends the request to the LLM with a structured planning prompt.
-
-Instead of generating the final answer directly, the model produces an ordered JSON task plan.
-
-Example:
-
-```
-Task 1 → RETRIEVE Tesla AI
-
-Task 2 → RETRIEVE OpenAI AI
-
-Task 3 → ANALYZE comparison
-
-Task 4 → WRITE report
-
-Task 5 → VALIDATE report
+```mermaid
+stateDiagram-v2
+    [*] --> Pending
+    Pending --> WaitingApproval
+    WaitingApproval --> Pending: approved
+    WaitingApproval --> Failed: denied
+    Pending --> Running
+    Pending --> Skipped: prerequisite unavailable
+    Running --> Succeeded
+    Running --> RetryWait: transient failure
+    RetryWait --> Running: deadline elapsed
+    Running --> Failed: terminal error or budget exhausted
+    Pending --> Cancelled
+    Running --> Cancelled
+    RetryWait --> Cancelled
+    WaitingApproval --> Cancelled
 ```
 
-Dependencies are converted into UUID references so tasks become an executable graph.
+Each run bounds the number of scheduled job coroutines. The process-wide semaphore caps active attempts across runs. Retry sleep and approval hold no attempt permits. AsyncIO deadlines interrupt cooperative I/O. The engine can settle or park a run without leaving a worker attached to its approval wait.
 
----
+## Checkpoint and recovery
 
-## Step 3 — Manual Batching
+SQLite stores immutable workflow definitions, a task checkpoint per node, and the append-only event journal. Every transition and its journal event share one transaction. Task checkpoint updates compare the previous serialized value before writing. A native OS file lock guards each data directory against multiple processes. WAL and full SQLite synchronization are enabled. Exported files have their own filesystem durability boundary.
 
-The planner output is passed to the batching module.
+On startup, unfinished runs with matching provider settings resume. Succeeded tasks retain their results and never rerun. An interrupted attempt consumes the recorded attempt. A remaining budget permits an ordinary agent attempt to restart. An exhausted budget fails the task. A recorded retry keeps its deadline. A tool that required approval and had already started fails with `tool_outcome_unknown`. Inspect its effects before initiating a new tool operation. An approval accepted before any attempt starts stays valid for that exact persisted graph and input. Configuration changes to registered tool code during a pending approval require operational care and a separate instance or data directory.
 
-Unlike automatic schedulers, batching is implemented manually.
+Explicit cancellation persists node and run cancellation together before cancelling the run coroutine. It prevents new attempts. Cooperative cancellation does not revert already committed output or external effects. Graceful process shutdown cancels coroutines and leaves their checkpoints recoverable.
 
-Algorithm:
+## Input, output, and approval boundaries
 
-1. Compute dependency level for every task.
-2. Group tasks by dependency level.
-3. Split groups into batches.
-4. Execute one batch at a time.
+Agent input and output schemas define size, types, and allowed fields. Dependencies contain only the outputs of direct successful parents. The engine revalidates the returned model. Provider adapters classify failures and report usage when upstream counts exist. They send no tool schema. A provider response is plain data and cannot register a handler, edit the graph, grant approval, or select a URL or path. A trusted tool node receives its first parent's text with an engine-generated run ID and a validated task ID. Remaining parents are prerequisites. The export tool writes only to its operator-configured directory. Trusted Python extensions have the same privileges as the engine process.
 
-Example
+The local HTTP boundary restricts host names and cross-origin writes, bounds request bodies, and rejects arbitrary plans. The dashboard uses text nodes for all untrusted data. Host checks and request validation act alongside the single-operator deployment boundary described in [SECURITY.md](../SECURITY.md).
 
-```
-Batch 1
+## Event replay
 
-Retrieve Tesla
+SSE uses named `update` events with numeric IDs and JSON payloads. Multiple clients independently read committed rows after their own cursor. Heartbeat comments keep idle connections alive without advancing the cursor. On reconnection, the browser sends `Last-Event-ID`. A terminal run drains outstanding rows before sending an `end` event. The browser can reconstruct each task's historical state from events and show results from the checkpoint after that result's success frame.
 
-Retrieve OpenAI
+Events carry sanitized failure codes, status, attempt, latency, approval decisions, and available token counts. Stored checkpoints carry source and output text separately. The dashboard can inspect both in a local session. Event replay reads history without invoking agents or tools.
 
-↓
+## Reference APIs
 
-Batch 2
-
-Analyze
-
-↓
-
-Batch 3
-
-Writer
-
-↓
-
-Batch 4
-
-Validator
-```
-
-This allows independent retrieval tasks to execute concurrently while preserving dependency correctness.
-
----
-
-# Step 4 — Orchestration
-
-The Orchestrator is responsible for the complete execution lifecycle.
-
-Responsibilities include:
-
-* dependency checking
-* selecting the correct agent
-* building context from previous task outputs
-* scheduling concurrent tasks
-* updating task states
-* handling retries
-* emitting progress updates
-
-Each runnable batch is executed using
-
-```
-asyncio.gather(...)
-```
-
-allowing independent tasks to run simultaneously.
-
----
-
-# Step 5 — Specialized Agents
-
-Each task type is handled by its own agent.
-
-## Retriever Agent
-
-Purpose
-
-* Gather factual information
-* Perform research
-* Simulate timeout failures
-
-Output
-
-```
-Research summary
-```
-
----
-
-## Analyzer Agent
-
-Purpose
-
-* Read Retriever outputs
-* Extract insights
-* Compare information
-
-Output
-
-```
-Analysis Report
-```
-
----
-
-## Writer Agent
-
-Purpose
-
-Generate a polished document using the analyzed information.
-
-Output
-
-```
-Executive Report
-
-LinkedIn Post
-
-Summary
-```
-
----
-
-## Validator Agent
-
-Purpose
-
-Validate the generated report.
-
-Checks include:
-
-* report completeness
-* formatting
-* duplication
-* report quality
-
-Output
-
-```
-Validation Report
-
-PASS / FAIL
-```
-
----
-
-# Execution State
-
-Every request owns its own ExecutionState object.
-
-It stores
-
-* task list
-* current status
-* task results
-* asyncio message queue
-
-ExecutionState acts as the communication layer between the orchestrator and the SSE streamer.
-
----
-
-# Streaming Architecture
-
-Instead of waiting for the pipeline to finish, progress is streamed continuously.
-
-```
-Planner started
-
-↓
-
-Batch 1 started
-
-↓
-
-Retriever running
-
-↓
-
-Retriever completed
-
-↓
-
-Analyzer running
-
-↓
-
-Writer running
-
-↓
-
-Validator running
-
-↓
-
-DONE
-```
-
-The browser receives updates immediately using Server-Sent Events.
-
-Benefits
-
-* responsive UI
-* live monitoring
-* better debugging
-* improved user experience
-
----
-
-# Failure Handling
-
-Failures are intentionally simulated in the Retriever Agent.
-
-Example
-
-```
-Attempt 1
-
-↓
-
-TimeoutError
-
-↓
-
-Retry
-
-↓
-
-Attempt 2
-
-↓
-
-Success
-```
-
-Retry logic uses exponential backoff.
-
-If all retries fail
-
-```
-Task
-
-↓
-
-FAILED
-
-↓
-
-Dependent tasks
-
-↓
-
-SKIPPED
-
-↓
-
-Independent batches continue
-```
-
-This prevents one failed task from crashing the entire pipeline.
-
----
-
-# Concurrency Model
-
-The project uses Python's native AsyncIO runtime.
-
-```
-Planner
-
-↓
-
-await
-
-↓
-
-Batch 1
-
-↓
-
-asyncio.gather()
-
-↓
-
-Retriever 1
-
-Retriever 2
-
-Retriever 3
-
-↓
-
-Batch Complete
-
-↓
-
-Analyzer
-
-↓
-
-Writer
-
-↓
-
-Validator
-```
-
-Only independent tasks execute concurrently.
-
-Dependent tasks wait for prerequisite completion.
-
----
-
-# Component Responsibilities
-
-| Component       | Responsibility                                 |
-| --------------- | ---------------------------------------------- |
-| app.py          | API endpoints and request handling             |
-| planner.py      | Converts user query into executable task graph |
-| orchestrator.py | Executes tasks and manages dependencies        |
-| batching.py     | Creates dependency-aware execution batches     |
-| retriever.py    | Retrieves factual information                  |
-| analyzer.py     | Produces analytical insights                   |
-| writer.py       | Generates final report                         |
-| validator.py    | Validates generated output                     |
-| retry.py        | Automatic retry with exponential backoff       |
-| state.py        | Shared execution state and message queue       |
-| streamer.py     | Streams live updates using SSE                 |
-
----
-
-# Design Decisions
-
-### Manual Orchestration
-
-The orchestration logic was implemented from scratch instead of relying on LangChain or CrewAI.
-
-This provides complete visibility into scheduling, dependency resolution, batching, retries, and execution flow.
-
----
-
-### Server-Sent Events
-
-SSE was selected instead of WebSockets because communication is one-directional (server → client).
-
-Benefits
-
-* simpler implementation
-* lower overhead
-* ideal for progress streaming
-
----
-
-### AsyncIO
-
-AsyncIO enables concurrent execution without creating additional threads.
-
-This is well suited for network-bound LLM requests.
-
----
-
-### Modular Agents
-
-Each agent has a single responsibility.
-
-Advantages include
-
-* easier testing
-* better maintainability
-* straightforward extensibility
-
-Adding a new agent only requires implementing a new class and registering it in the orchestrator.
-
----
-
-# Summary
-
-The final system satisfies all assignment requirements by implementing:
-
-* Multi-step task decomposition
-* Multiple specialized AI agents
-* Manual dependency-aware batching
-* Asynchronous execution using AsyncIO
-* Live progress streaming using SSE
-* Graceful failure handling with retries
-* Manual orchestration without black-box frameworks
-
-The resulting architecture is modular, extensible, and demonstrates the internal mechanics of an agentic AI workflow rather than hiding them behind third-party abstractions.
+- [FastAPI lifespan](https://fastapi.tiangolo.com/advanced/events/)
+- [HTTPX asynchronous client and response streaming](https://www.python-httpx.org/async/)
+- [Ollama chat request and token counts](https://docs.ollama.com/api/chat)
+- [Chat Completions API](https://developers.openai.com/api/reference/resources/chat)
+- [FileLock API and platforms](https://py-filelock.readthedocs.io/en/latest/)
+- [HTML Server-Sent Events standard](https://html.spec.whatwg.org/multipage/server-sent-events.html)
