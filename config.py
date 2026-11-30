@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     data_dir: Path = Path(".engine")
     concurrency: int = Field(default=4, ge=1, le=32)
     per_run_concurrency: int = Field(default=4, ge=1, le=32)
+    max_event_streams: int = Field(default=32, ge=1, le=128)
     max_live_runs: int = Field(default=16, ge=1, le=64)
     max_attempts: int = Field(default=3, ge=1, le=8)
     task_timeout: float = Field(default=60, gt=0, le=300)

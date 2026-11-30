@@ -25,7 +25,7 @@ Click any task to inspect its outcome and latency. Provider token counts appear 
 
 ## Provider settings
 
-The default mock echoes fixture evidence and supplies a deterministic offline response when evidence is absent. It makes no network requests.
+The default mock labels supplied lines deterministically. Empty input produces an explicit abstention with zero provider calls. The mock makes no network requests.
 
 For Ollama, start the service and pull a local model. Then start the application with the native adapter:
 
@@ -35,9 +35,11 @@ ENGINE_PROVIDER=ollama ENGINE_MODEL=qwen2.5:0.5b \
   uv run --locked uvicorn app:app --host 127.0.0.1 --port 8000 --timeout-graceful-shutdown 5
 ```
 
+Report generation selects exact source lines and cites their source ID and line number. The provider can classify those lines and gets one bounded recheck of omitted or uncertain lines per attempt. Review the original text before acting on a recommendation.
+
 The native adapter defaults to `http://127.0.0.1:11434` when `ENGINE_ENDPOINT` is unset. A compatible hosted API uses `ENGINE_PROVIDER=compatible`, a Chat Completions base URL such as `https://api.openai.com/v1`, and `ENGINE_MODEL`. Set `ENGINE_API_KEY` through the environment or a gitignored `.env` when required. The compatible adapter expects a server that accepts `max_completion_tokens`. Hosted providers receive the user query and relevant source text and can incur charges.
 
-Engine concurrency, timeout, attempt count, and retry delays are configurable. Copy [.env.example](.env.example) for the complete settings. The SQLite journal records run policy and per-run concurrency at submission. Use a separate data directory for different provider configurations when comparing models.
+Engine concurrency, live SSE readers, timeouts, attempt count and retry delays are configurable. Copy [.env.example](.env.example) for the complete settings. The SQLite journal records run policy and per-run concurrency at submission. Use a separate data directory for different provider configurations when comparing models.
 
 ## HTTP API
 
@@ -70,7 +72,7 @@ docker run --rm --name agentic-ai-system -p 127.0.0.1:8000:8000 \
   -v agentic-ai-data:/data agentic-ai-system:v2
 ```
 
-The image runs as UID 10001 with a single worker. The named volume preserves checkpoints and exports. Use a local filesystem and a dedicated data directory for each engine instance. Keep the service bound to loopback. The built-in API has one trusted local operator and no login or tenant isolation.
+The image builds with Docker BuildKit and runs as UID 10001 with a single worker. The named volume preserves checkpoints and exports. Use a local filesystem and a dedicated data directory for each engine instance. Keep the service bound to loopback. The built-in API has one trusted local operator and no login or tenant isolation.
 
 ## Verification
 
@@ -85,19 +87,21 @@ uv run --locked python -m benchmarks.run scheduler
 uv run --locked python -m benchmarks.run quality
 ```
 
-See the [evaluation](docs/EVALUATION.md), [baseline](docs/INITIAL_AUDIT.md) and [final audit](docs/FINAL_AUDIT.md) for measurements, provenance and limitations.
+Read the [independent audit](docs/INDEPENDENT_AUDIT.md), [current evaluation](docs/EVALUATION_REPORT.md) and [release decision](docs/RELEASE_READINESS.md). The earlier [baseline](docs/INITIAL_AUDIT.md) and [upgrade audit](docs/FINAL_AUDIT.md) record the historical claims.
+
+For an upgrade, finish or cancel pending work first. Stop the service and copy the complete private data directory before changing versions. The new engine reads completed v2 runs and parks unfinished runs created with the earlier evidence contract. Restore the backup with the original revision for rollback.
 
 ## Troubleshooting and limits
 
 | Symptom | What to check |
 |---|---|
 | Retrieval retries then fails | Confirm the Ollama service is reachable from the app, the model is pulled, and the endpoint is its base URL. Data in completed siblings remains inspectable. |
-| A run stays incomplete after changing providers | Restart with the original provider, endpoint and model to recover the run. You can also cancel it and use a new data directory for the new provider. |
+| A run stays incomplete after changing providers | For a pending run, restore the matching engine revision, provider, endpoint and model using a compatible data directory. You can also cancel it and use a new data directory for the new provider. |
 | Another process owns the database | Run one Uvicorn worker and stop the other instance or choose a distinct `ENGINE_DATA_DIR`. |
 | Export is waiting | Click the export node, inspect the data, and approve or deny. A parked run counts toward the live-run limit. |
 | Proxy delays events | Keep SSE unbuffered and allow idle connections longer than the ten-second heartbeat. |
 | An artifact's outcome is uncertain | Check the local artifacts directory before requesting another export. A sensitive attempt interrupted after beginning is never repeated automatically. |
 
-Reports summarize supplied text or a model response. The application includes no web search, automated fact checking, PDF ingestion, or distributed workers. Structural validation checks headings and explicitly leaves factual verification to the operator. SQLite and exports retain plaintext source data. See [SECURITY.md](SECURITY.md) before using real documents.
+Reports quote bounded source records. The validator checks the visible text, citations and omissions against retrieval checkpoints. The operator assesses relevance, source truth and whether a quoted action applies. SQLite and exports retain plaintext source data. See [SECURITY.md](SECURITY.md) before using real documents.
 
 [Learning guide](docs/LEARNING_GUIDE.md) · [Interview preparation](docs/INTERVIEW_PREPARATION.md) · [AI assistance](docs/AI_ASSISTANCE.md) · [Contribution guide](CONTRIBUTING.md) · [License status](LICENSE)

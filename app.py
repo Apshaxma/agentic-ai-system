@@ -10,7 +10,7 @@ from urllib.parse import urlsplit
 from uuid import UUID
 
 import httpx
-from fastapi import FastAPI, Header, HTTPException, Query, Request
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from pydantic import StringConstraints
@@ -64,7 +64,10 @@ class LocalRequestBoundary:
             origin
             and (
                 parsed is None
-                or parsed.scheme not in {"http", "https"}
+                or parsed.scheme != scope["scheme"]
+                or parsed.path
+                or parsed.query
+                or parsed.fragment
                 or parsed.netloc != headers.get("host")
             )
         ) or headers.get("sec-fetch-site") == "cross-site":
@@ -81,12 +84,13 @@ class LocalRequestBoundary:
             message = await receive()
             if message["type"] == "http.disconnect":
                 return
-            body.extend(message.get("body", b""))
-            if len(body) > MAX_BODY:
+            chunk = message.get("body", b"")
+            if len(body) + len(chunk) > MAX_BODY:
                 await JSONResponse({"detail": "Request body is too large"}, 413)(
                     scope, receive, send
                 )
                 return
+            body.extend(chunk)
             if not message.get("more_body", False):
                 break
         pending = True
@@ -130,6 +134,7 @@ def create_app(
                 max_live_runs=cfg.max_live_runs,
                 runtime_key=runtime_key(cfg),
             )
+            instance.state.event_streams = 0
             instance.state.engine = manager
             instance.state.settings = cfg
             try:
@@ -237,7 +242,17 @@ def create_app(
             },
         )
 
-    @instance.get("/api/runs/{run_id}/events")
+    async def stream_slot(request: Request) -> AsyncIterator[None]:
+        state = request.app.state
+        if state.event_streams >= state.settings.max_event_streams:
+            raise HTTPException(429, "Too many active event streams")
+        state.event_streams += 1
+        try:
+            yield
+        finally:
+            state.event_streams -= 1
+
+    @instance.get("/api/runs/{run_id}/events", dependencies=[Depends(stream_slot)])
     async def events(
         request: Request,
         run_id: UUID,
@@ -264,7 +279,7 @@ def create_app(
             raise HTTPException(409, str(exc)) from exc
         return {"status": "cancelled"}
 
-    @instance.post("/run")
+    @instance.post("/run", dependencies=[Depends(stream_slot)])
     async def run_stream(request: Request, body: RunRequest) -> StreamingResponse:
         return stream(request, submit(request, body), 0)
 
@@ -273,6 +288,8 @@ def create_app(
         store = engine(request).store
         store.run(str(run_id))
         tasks = store.tasks(str(run_id))
+        if tasks["validate"].output is None:
+            return {"result": ""}
         outputs = [tasks[node].output for node in ("write", "validate")]
         return {"result": "\n\n".join(output.text for output in outputs if output is not None)}
 

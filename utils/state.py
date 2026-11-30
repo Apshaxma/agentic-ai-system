@@ -8,6 +8,7 @@ import sqlite3
 import time
 import uuid
 from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Literal
 
@@ -55,6 +56,8 @@ class Store:
                     id TEXT PRIMARY KEY, status TEXT NOT NULL, created_at REAL NOT NULL, body TEXT NOT NULL
                 );
                 CREATE INDEX IF NOT EXISTS runs_recent ON runs(created_at DESC);
+                CREATE INDEX IF NOT EXISTS runs_unfinished ON runs(created_at)
+                    WHERE status IN ('queued', 'running', 'waiting_approval');
                 CREATE TABLE IF NOT EXISTS tasks (
                     run_id TEXT REFERENCES runs(id), id TEXT NOT NULL, body TEXT NOT NULL,
                     PRIMARY KEY(run_id, id)
@@ -71,12 +74,24 @@ class Store:
             self.lock.release()
             raise
         self.db = db
+        self._pending_logs: list[dict[str, Any]] = []
 
     def close(self) -> None:
         try:
             self.db.close()
         finally:
             self.lock.release()
+
+    @contextmanager
+    def _transaction(self) -> Iterator[None]:
+        # State methods are synchronous. Each public mutation owns one transaction.
+        try:
+            with self.db:
+                yield
+            for event in self._pending_logs:
+                logger.info("%s", json.dumps(event))
+        finally:
+            self._pending_logs.clear()
 
     def create(
         self, workflow: Workflow, policy: RetryPolicy, concurrency: int, key: str
@@ -90,7 +105,7 @@ class Store:
             created_at=time.time(),
             runtime_key=key,
         )
-        with self.db:
+        with self._transaction():
             self.db.execute(
                 "INSERT INTO runs VALUES (?, ?, ?, ?)",
                 (run.id, run.status, run.created_at, run.model_dump_json()),
@@ -137,7 +152,7 @@ class Store:
         }
 
     def set_run(self, run_id: str, status: RunStatus) -> None:
-        with self.db:
+        with self._transaction():
             self._set_run(run_id, status)
 
     def _set_run(self, run_id: str, status: RunStatus) -> None:
@@ -163,7 +178,7 @@ class Store:
         handler: str | None = None,
         **fields: Any,
     ) -> TaskRecord:
-        with self.db:
+        with self._transaction():
             return self._change(run_id, before, status, kind, fields, handler=handler)
 
     def _change(
@@ -213,11 +228,17 @@ class Store:
         )
 
     def end(self, run_id: str, status: RunStatus, reason: str) -> None:
-        with self.db:
+        with self._transaction():
+            tools = {spec.id for spec in self.run(run_id).workflow.tasks if spec.kind == "tool"}
             for task in self.tasks(run_id).values():
                 if not task.status.terminal:
+                    error = (
+                        "tool_outcome_unknown"
+                        if task.id in tools and task.status == TaskStatus.RUNNING
+                        else reason
+                    )
                     self._change(
-                        run_id, task, TaskStatus.CANCELLED, "task_cancelled", {"error": reason}
+                        run_id, task, TaskStatus.CANCELLED, "task_cancelled", {"error": error}
                     )
             self._set_run(run_id, status)
 
@@ -233,17 +254,14 @@ class Store:
             "INSERT INTO events (run_id, at, kind, task_id, status, detail) VALUES (?,?,?,?,?,?)",
             (run_id, time.time(), kind, task_id, status, json.dumps(detail or {})),
         )
-        logger.info(
-            "%s",
-            json.dumps(
-                {
-                    "run_id": run_id,
-                    "task_id": task_id,
-                    "event": kind,
-                    "status": status,
-                    **(detail or {}),
-                }
-            ),
+        self._pending_logs.append(
+            {
+                "run_id": run_id,
+                "task_id": task_id,
+                "event": kind,
+                "status": status,
+                **(detail or {}),
+            }
         )
 
     def events(self, run_id: str, after: int, limit: int = 100) -> list[Event]:

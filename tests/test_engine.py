@@ -356,3 +356,119 @@ def test_store_rejects_second_owner_illegal_transition_and_stale_write(tmp_path:
         ]
     finally:
         store.close()
+
+
+async def test_self_cancelled_handler_settles_run_and_preserves_sibling(tmp_path):
+    async def work(request):
+        if request.task_id == "stopped":
+            raise asyncio.CancelledError
+        return AgentOutput(text="finished")
+
+    async with running(tmp_path, work) as (engine, store):
+        run = engine.submit(
+            graph(node("stopped"), node("child", "stopped"), node("other")), RetryPolicy(), 2
+        )
+        await engine.runners[run.id]
+        tasks = store.tasks(run.id)
+        assert store.run(run.id).status == RunStatus.FAILED
+        assert tasks["stopped"].error == "handler_cancelled"
+        assert (
+            tasks["child"].status == TaskStatus.SKIPPED
+            and tasks["other"].status == TaskStatus.SUCCEEDED
+        )
+
+
+async def test_cancel_running_tool_preserves_uncertain_effect_and_single_decision(tmp_path):
+    entered = asyncio.Event()
+    writes = []
+
+    async def work(_):
+        return AgentOutput(text="approved text")
+
+    async def export(request):
+        writes.append(request.text)
+        entered.set()
+        await asyncio.Event().wait()
+
+    tool = TaskSpec(
+        id="out", kind="tool", handler="export", description="export", dependencies=("make",)
+    )
+    async with running(tmp_path, work, tool=Export(export)) as (engine, store):
+        run = engine.submit(graph(node("make"), tool), RetryPolicy(), 2)
+        await engine.runners[run.id]
+        engine.decide(run.id, "out", "approved")
+        await asyncio.wait_for(entered.wait(), 2)
+        engine.cancel(run.id)
+        assert store.tasks(run.id)["out"].error == "tool_outcome_unknown"
+        with pytest.raises(ValueError):
+            engine.decide(run.id, "out", "approved")
+    async with running(tmp_path, work, tool=Export(export)) as (engine, store):
+        engine.recover()
+        assert not engine.runners and writes == ["approved text"]
+        assert store.run(run.id).status == RunStatus.CANCELLED
+
+
+def test_event_write_fault_rolls_back_checkpoint_and_cancel_batch(tmp_path, caplog):
+    import sqlite3
+
+    store = Store(tmp_path)
+    try:
+        run = store.create(graph(node("a"), node("b")), RetryPolicy(), 2, "test")
+        before = store.tasks(run.id)
+        journal = store.events(run.id, 0)
+        store.db.execute("""CREATE TEMP TRIGGER test_journal_fault BEFORE INSERT ON events
+                         WHEN NEW.task_id='b' BEGIN SELECT RAISE(ABORT,'fixture'); END""")
+        with pytest.raises(sqlite3.IntegrityError):
+            store.change(run.id, before["b"], TaskStatus.RUNNING, "attempt_started", attempts=1)
+        caplog.set_level("INFO")
+        caplog.clear()
+        with pytest.raises(sqlite3.IntegrityError):
+            store.end(run.id, RunStatus.CANCELLED, "test")
+        assert not any("task_cancelled" in r.getMessage() for r in caplog.records)
+        assert store.tasks(run.id) == before and store.events(run.id, 0) == journal
+        assert store.run(run.id).status == RunStatus.QUEUED
+        store.db.execute("DROP TRIGGER test_journal_fault")
+        store.end(run.id, RunStatus.CANCELLED, "test")
+        assert store.run(run.id).status == RunStatus.CANCELLED
+    finally:
+        store.close()
+
+
+def test_engine_rejects_inert_global_configuration(tmp_path):
+    store = Store(tmp_path)
+    try:
+        with pytest.raises(ValueError, match="global concurrency"):
+            manager(store, lambda _: None, slots=0)
+    finally:
+        store.close()
+
+
+async def test_checkpoint_write_failure_after_tool_effect_is_uncertain(tmp_path):
+    writes = []
+
+    async def work(_):
+        return AgentOutput(text="payload")
+
+    async def export(value):
+        writes.append(value.text)
+        return AgentOutput(text="saved")
+
+    spec = TaskSpec(
+        id="out", kind="tool", handler="export", description="save", dependencies=("make",)
+    )
+    async with running(tmp_path, work, tool=Export(export)) as (engine, store):
+        run = engine.submit(graph(node("make"), spec), RetryPolicy(), 2)
+        await engine.runners[run.id]
+        store.db.execute("""CREATE TEMP TRIGGER fail_after_write BEFORE INSERT ON events
+                            WHEN NEW.task_id='out' AND NEW.kind='attempt_succeeded'
+                            BEGIN SELECT RAISE(ABORT,'journal failure'); END""")
+        engine.decide(run.id, "out", "approved")
+        await engine.runners[run.id]
+        assert writes == ["payload"] and store.tasks(run.id)["out"].error == "tool_outcome_unknown"
+        assert store.run(run.id).status == RunStatus.FAILED
+        assert not any(
+            e.task_id == "out" and e.kind == "attempt_succeeded" for e in store.events(run.id, 0)
+        )
+    async with running(tmp_path, work, tool=Export(export)) as (engine, _):
+        engine.recover()
+        assert not engine.runners and writes == ["payload"]

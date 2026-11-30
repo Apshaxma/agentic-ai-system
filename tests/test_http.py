@@ -188,3 +188,54 @@ async def test_sse_heartbeat_has_no_cursor_and_disconnect_does_not_drain_journal
             assert await anext(frames) == ": keep-alive\n\n"
             await frames.aclose()
         assert store.events(run_id, 0) == original
+
+
+async def test_stream_admission_precedes_legacy_submission_and_releases_slot(tmp_path):
+    async with client_for(tmp_path, max_event_streams=1) as (client, store):
+        ident = (
+            await client.post("/api/runs", json={"example": True, "workflow": "report"})
+        ).json()["id"]
+        await wait_status(client, ident, "waiting_approval")
+        path = f"/api/runs/{ident}/events"
+        reader = asyncio.create_task(client.get(path))
+        async with asyncio.timeout(3):
+            while (await client.get(path + "?after=-1")).status_code != 429:
+                await asyncio.sleep(0.002)
+        assert (await client.post("/run", json={"example": True})).status_code == 429
+        assert len(store.recent()) == 1
+        reader.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await reader
+        approvals = await asyncio.gather(
+            *(
+                client.post(
+                    f"/api/runs/{ident}/tasks/export/approval", json={"decision": "approved"}
+                )
+                for _ in range(4)
+            )
+        )
+        assert sorted(r.status_code for r in approvals) == [200, 409, 409, 409]
+        await wait_status(client, ident, "succeeded")
+        assert (
+            sum(
+                e.kind == "attempt_started" and e.task_id == "export"
+                for e in store.events(ident, 0)
+            )
+            == 1
+        )
+        assert (await client.get(path)).status_code == 200
+
+
+async def test_cross_scheme_origin_and_unvalidated_result(tmp_path):
+    async with client_for(tmp_path) as (client, store):
+        assert (
+            await client.post(
+                "/api/runs", json={"example": True}, headers={"Origin": "https://127.0.0.1"}
+            )
+        ).status_code == 403
+        rid = (await client.post("/api/runs", json={"example": True})).json()["id"]
+        assert (await client.get("/result", params={"run_id": rid})).json() == {"result": ""}
+        await wait_status(client, rid, "succeeded")
+        assert (
+            "[source-1:" in (await client.get("/result", params={"run_id": rid})).json()["result"]
+        )

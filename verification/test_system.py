@@ -54,11 +54,12 @@ def serve(tmp_path, port, *, delay="0.1"):
                     if process.poll() is not None:
                         break
                     try:
-                        if client.get("/health").is_success:
-                            yield base, process
-                            return
+                        ready = client.get("/health").is_success
                     except httpx.TransportError:
-                        pass
+                        ready = False
+                    if ready:
+                        yield base, process
+                        return
                     time.sleep(0.05)
                 raise RuntimeError((tmp_path / "server.log").read_text())
         finally:

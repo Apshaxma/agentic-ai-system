@@ -41,6 +41,8 @@ class Orchestrator:
         max_live_runs: int,
         runtime_key: str,
     ) -> None:
+        if not 1 <= concurrency <= 32 or not 1 <= max_live_runs <= 64:
+            raise ValueError("Invalid global concurrency or admission limit")
         self.store = store
         self.agents = agents
         self.tools = tools
@@ -85,7 +87,9 @@ class Orchestrator:
 
     def decide(self, run_id: str, task_id: str, decision: Literal["approved", "denied"]) -> None:
         if self.store.run(run_id).runtime_key != self.runtime_key:
-            raise ValueError("Restore the original provider configuration before resuming")
+            raise ValueError(
+                "Restore the original provider configuration and engine version before resuming"
+            )
         self.store.decide(run_id, task_id, decision)
         self._start(run_id)
 
@@ -168,7 +172,22 @@ class Orchestrator:
                 for node, job in tuple(jobs.items()):
                     if job.done():
                         del jobs[node]
-                        job.result()
+                        if job.cancelled():
+                            # The driver is still alive. A handler cancelled itself.
+                            record = self.store.tasks(run_id)[node]
+                            spec = next(item for item in ordered if item.id == node)
+                            self.store.change(
+                                run_id,
+                                record,
+                                State.FAILED,
+                                "attempt_failed",
+                                handler=spec.handler,
+                                error="tool_outcome_unknown"
+                                if spec.kind == "tool"
+                                else "handler_cancelled",
+                            )
+                        else:
+                            job.result()
 
                 records = self.store.tasks(run_id)
                 retry_at: list[float] = []

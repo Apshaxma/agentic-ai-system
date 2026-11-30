@@ -9,8 +9,13 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
   quality:
+    timeout-minutes: 20
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -37,17 +42,12 @@ jobs:
           uv run --locked --group browser pytest verification -q
 
   container:
+    timeout-minutes: 20
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
       - run: docker build --tag agentic-ai-system:ci .
-      - name: Smoke test loopback container
-        run: |
-          docker run --rm -d --name agentic-ci -p 127.0.0.1:18765:8000 agentic-ai-system:ci
-          trap 'docker logs agentic-ci; docker stop agentic-ci' EXIT
-          curl --fail --silent --show-error --retry 12 --retry-all-errors --retry-delay 1 http://127.0.0.1:18765/health
-          curl --fail --silent --show-error --max-time 15 -H 'Content-Type: application/json' \
-            -d '{"example":true}' http://127.0.0.1:18765/run | tee /tmp/engine-sse.txt
-          grep -q '"kind":"run_finished".*"status":"succeeded"' /tmp/engine-sse.txt
+      - name: Verify loopback run, checkpoint and replay after recreation
+        run: python3 verification/container_smoke.py agentic-ai-system:ci

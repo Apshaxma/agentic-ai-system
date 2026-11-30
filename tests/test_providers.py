@@ -25,7 +25,7 @@ async def test_native_adapter_sends_data_without_tools_and_collects_usage():
         payload = json.loads(request.content)
         assert payload["stream"] is False
         assert "tools" not in payload
-        assert json.loads(payload["messages"][1]["content"])["evidence"] == INPUT.source
+        assert json.loads(payload["messages"][1]["content"])["evidence"] == {"1": INPUT.source}
         return httpx.Response(
             200, json={"message": {"content": "Summary"}, "prompt_eval_count": 13, "eval_count": 9}
         )
@@ -95,13 +95,10 @@ async def test_connection_failure_and_mock_reproducibility():
             await HTTPProvider(Settings(provider="ollama"), client).complete(INPUT)
     mock = MockProvider()
     actual = await mock.complete(INPUT)
-    assert actual.text == INPUT.source
+    assert json.loads(actual.text) == {"1": "fact"}
     assert actual == await mock.complete(INPUT)
-    assert actual.usage == Usage()
-    assert (
-        "No source material"
-        in (await mock.complete(INPUT.model_copy(update={"source": None}))).text
-    )
+    assert actual.usage == Usage(input_tokens=0, output_tokens=0)
+    assert "{}" == (await mock.complete(INPUT.model_copy(update={"source": None}))).text
 
 
 @pytest.mark.parametrize(
@@ -109,6 +106,7 @@ async def test_connection_failure_and_mock_reproducibility():
     [
         Settings(provider="compatible"),
         Settings(provider="compatible", model="test", endpoint="http://example.test/v1"),
+        Settings(provider="ollama", endpoint="http://remote.example"),
         Settings(provider="ollama", endpoint="http://user:password@localhost"),
         Settings(provider="ollama", endpoint="file:///tmp/file"),
     ],
@@ -117,3 +115,50 @@ async def test_invalid_provider_configuration(setting):
     async with httpx.AsyncClient() as client:
         with pytest.raises(ValueError):
             HTTPProvider(setting, client)
+
+
+@pytest.mark.parametrize(
+    "responses, expected",
+    [
+        ([503, 200], "succeeded"),
+        ([429, 429], "failed"),
+        ([400], "failed"),
+    ],
+)
+async def test_http_failure_through_durable_engine(tmp_path, responses, expected):
+    from agents import registries
+    from orchestrator import Orchestrator
+    from planner import Planner
+    from task import RetryPolicy
+    from utils.state import Store
+
+    received = []
+
+    def respond(request):
+        code = responses[len(received)]
+        received.append(code)
+        return httpx.Response(code, json={"message": {"content": '{"1":"fact"}'}})
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as client:
+        settings = Settings(provider="ollama")
+        agents, tools = registries(HTTPProvider(settings, client), tmp_path)
+        store = Store(tmp_path)
+        engine = Orchestrator(
+            store, agents, tools, concurrency=2, max_live_runs=1, runtime_key="fixture"
+        )
+        try:
+            run = engine.submit(
+                Planner().plan("Summarize", "document", "A sample was recorded."),
+                RetryPolicy(attempts=2, base_delay=0),
+                2,
+            )
+            await engine.runners[run.id]
+            assert store.run(run.id).status == expected
+            assert (
+                store.tasks(run.id)["source-1"].attempts == len(responses) and received == responses
+            )
+            if expected == "failed":
+                assert store.tasks(run.id)["validate"].status == "skipped"
+        finally:
+            await engine.close()
+            store.close()

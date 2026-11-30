@@ -48,4 +48,4 @@ strict = true
 files = ["app.py", "config.py", "task.py", "planner.py", "orchestrator.py", "streamer.py", "agents", "utils"]
 
 [tool.coverage.run]
-source = ["agents", "utils", "app", "orchestrator", "planner", "streamer", "task"]
+source = ["agents", "utils", "app", "config", "orchestrator", "planner", "streamer", "task"]

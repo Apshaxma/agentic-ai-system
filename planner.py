@@ -42,6 +42,14 @@ class Planner:
         else:
             sources = (None,)
 
+        return self.plan_sources(query, workflow, sources)
+
+    def plan_sources(
+        self, query: str, workflow: WorkflowName, sources: tuple[str | None, ...]
+    ) -> Workflow:
+        """Build the same source review graph for trusted multi-document callers."""
+        if not 1 <= len(sources) <= 15:
+            raise ValueError("Supply between one and fifteen source slots")
         tasks = [
             TaskSpec(
                 id=f"source-{index}",
@@ -51,6 +59,7 @@ class Planner:
             )
             for index, source in enumerate(sources, start=1)
         ]
+        source_ids = tuple(task.id for task in tasks)
         tasks.extend(
             (
                 TaskSpec(
@@ -68,8 +77,8 @@ class Planner:
                 TaskSpec(
                     id="validate",
                     handler="validate",
-                    description="Check report structure",
-                    dependencies=("write",),
+                    description="Verify cited evidence",
+                    dependencies=("write", *source_ids),
                 ),
             )
         )

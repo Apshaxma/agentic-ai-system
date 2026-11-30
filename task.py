@@ -83,9 +83,44 @@ class Usage(Schema):
     output_tokens: int | None = Field(default=None, ge=0)
 
 
+class EvidenceRecord(Schema):
+    source: Identifier
+    line: int = Field(ge=1, le=12_000)
+    quote: Annotated[str, StringConstraints(min_length=1, max_length=1000)]
+
+    @property
+    def citation(self) -> str:
+        return f"{self.source}:{self.line}"
+
+
+class Claim(Schema):
+    citation: str = Field(max_length=55)
+    kind: Literal["fact", "recommendation"]
+
+
+class EvidenceReview(Schema):
+    records: tuple[EvidenceRecord, ...] = Field(default=(), max_length=512)
+    claims: tuple[Claim, ...] = Field(default=(), max_length=512)
+    context: int = Field(default=0, ge=0)
+    uncertain: int = Field(default=0, ge=0)
+    omitted: int = Field(default=0, ge=0)
+    calls: int = Field(default=0, ge=0)
+
+    @model_validator(mode="after")
+    def verify_accounting(self) -> Self:
+        ids = {record.citation for record in self.records}
+        claims = {claim.citation for claim in self.claims}
+        if len(ids) != len(self.records) or len(claims) != len(self.claims) or not claims <= ids:
+            raise ValueError("Duplicate or unknown citation")
+        if len(claims) + self.context + self.uncertain != len(ids):
+            raise ValueError("Every record requires a disposition")
+        return self
+
+
 class AgentOutput(Schema):
     text: Text
     usage: Usage = Field(default_factory=Usage)
+    review: EvidenceReview | None = None
 
 
 class AgentInput(Schema):
@@ -93,6 +128,8 @@ class AgentInput(Schema):
     query: Text
     instruction: str
     source: Text | None = None
+    verify_selection: bool = False
+    review_lines: tuple[int, ...] | None = Field(default=None, max_length=32)
     dependencies: dict[Identifier, AgentOutput] = Field(max_length=16)
 
 

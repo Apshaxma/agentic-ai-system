@@ -60,3 +60,13 @@ def test_document_source_and_research_without_source():
     workflow = Planner().plan("Explain", "document", "Here is the incident log.")
     assert workflow.tasks[0].source == "Here is the incident log."
     assert Planner().plan("Explain").tasks[0].source is None
+
+
+def test_bounded_multi_source_api_matches_example_entrypoint():
+    planner = Planner()
+    example = EXAMPLES["report"]
+    assert planner.plan("", "report", example=True) == planner.plan_sources(
+        example.query, "report", example.sources
+    )
+    with pytest.raises(ValueError, match="fifteen"):
+        planner.plan_sources("question", "research", ("line",) * 16)

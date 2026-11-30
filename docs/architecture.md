@@ -47,9 +47,9 @@ Each run bounds the number of scheduled job coroutines. The process-wide semapho
 
 SQLite stores immutable workflow definitions, a task checkpoint per node, and the append-only event journal. Every transition and its journal event share one transaction. Task checkpoint updates compare the previous serialized value before writing. A native OS file lock guards each data directory against multiple processes. WAL and full SQLite synchronization are enabled. Exported files have their own filesystem durability boundary.
 
-On startup, unfinished runs with matching provider settings resume. Succeeded tasks retain their results and never rerun. An interrupted attempt consumes the recorded attempt. A remaining budget permits an ordinary agent attempt to restart. An exhausted budget fails the task. A recorded retry keeps its deadline. A tool that required approval and had already started fails with `tool_outcome_unknown`. Inspect its effects before initiating a new tool operation. An approval accepted before any attempt starts stays valid for that exact persisted graph and input. Configuration changes to registered tool code during a pending approval require operational care and a separate instance or data directory.
+On startup, unfinished runs with a matching engine evidence contract and provider settings resume. Earlier pending evidence contracts park for operator review. Succeeded tasks retain their results and never rerun. An interrupted attempt consumes the recorded attempt. A remaining budget permits an ordinary agent attempt to restart. An exhausted budget fails the task. A recorded retry keeps its deadline. A tool that required approval and had already started fails with `tool_outcome_unknown`. Inspect its effects before initiating a new tool operation. An approval accepted before any attempt starts stays valid for that exact persisted graph and input. Configuration changes to registered tool code during a pending approval require operational care and a separate instance or data directory.
 
-Explicit cancellation persists node and run cancellation together before cancelling the run coroutine. It prevents new attempts. Cooperative cancellation does not revert already committed output or external effects. Graceful process shutdown cancels coroutines and leaves their checkpoints recoverable.
+Explicit cancellation persists node and run cancellation together before cancelling the run coroutine. A running tool retains an unknown-outcome error. Transition logs are emitted after the SQLite commit. It prevents new attempts. Cooperative cancellation does not revert already committed output or external effects. Graceful process shutdown cancels coroutines and leaves their checkpoints recoverable.
 
 ## Input, output, and approval boundaries
 
@@ -71,3 +71,8 @@ Events carry sanitized failure codes, status, attempt, latency, approval decisio
 - [Chat Completions API](https://developers.openai.com/api/reference/resources/chat)
 - [FileLock API and platforms](https://py-filelock.readthedocs.io/en/latest/)
 - [HTML Server-Sent Events standard](https://html.spec.whatwg.org/multipage/server-sent-events.html)
+
+
+## Report verification
+
+Retrieval numbers nonempty source lines using their physical positions and keeps complete quotations within an explicit budget. The model classifies records and can revisit withheld material once per attempt. The analyzer joins checked claims by source ID and line. The writer renders factual quotations and source-proposed actions in separate sections. The validator receives the writer output and the original retrieval checkpoints independently. A mismatch fails the validation task and skips the dependent export. See the [evaluation report](EVALUATION_REPORT.md) for the observed semantic error rate.

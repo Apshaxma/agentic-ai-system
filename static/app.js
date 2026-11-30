@@ -163,7 +163,7 @@ function render() {
     if (event.task_id) states.set(event.task_id, event);
     else runStatus = event.status;
   }
-  const paused = follow && current.recovery_blocked ? " · restore the original provider or cancel" : "";
+  const paused = follow && current.recovery_blocked ? " · restore the original engine and provider or cancel" : "";
   el("run-title").textContent = `${current.workflow.name} · ${message(runStatus)} · ${current.id.slice(0, 8)}${paused}`;
   el("cancel").hidden = !follow || terminal.has(current.status);
   for (const [id, {node, status}] of nodes) {
