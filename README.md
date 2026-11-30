@@ -4,6 +4,40 @@ A local orchestration engine for running, inspecting, and replaying multi-agent 
 
 The browser shows exactly which tasks ran, which dependencies held up progress, which attempts retried, and what an operator approved. Mock mode runs all three examples offline.
 
+## What this project solves
+
+When two source reviews, a report writer and a file export share a workflow, a terminal message cannot tell an operator which work survived a crash or what was approved. This supervised, single-operator engineering prototype makes those decisions inspectable. Its engineering objectives are bounded parallelism, durable history and explicit authorization before a local side effect.
+
+```mermaid
+flowchart LR
+    Browser["Dashboard and history player"] <-->|"JSON and SSE"| API["FastAPI transport"]
+    API --> Planner["Trusted workflow templates"]
+    Planner --> Engine["AsyncIO DAG engine"]
+    API --> Engine
+    Engine --> Store[("SQLite checkpoints and event journal")]
+    API --> Store
+    Engine --> Agents["Agent registry"]
+    Agents --> Providers["Mock / Ollama / compatible provider"]
+    Engine --> Approval["Persistent approval gate"]
+    Approval --> Tools["Tool registry"]
+    Tools --> Artifact["Local text export"]
+```
+
+The trusted planner decomposes each example into a directed acyclic graph (DAG). The asyncio scheduler starts a node when its parents succeed and both run-level and global capacity permit. Two source reviews can overlap before the analyzer joins them. Each state transition and its event commit together in SQLite. After a restart, completed work remains available, interrupted ordinary attempts follow their retry budget, and an interrupted export with an uncertain outcome needs operator inspection. The dashboard streams committed events over Server-Sent Events (SSE) and can replay them from a saved cursor. [Architecture and recovery rules](docs/architecture.md)
+
+## Measured outcomes
+
+| Question | Result on the reviewed candidate |
+|---|---|
+| Does concurrency help simulated I/O? | 16 independent 40 ms waits and a join, one warm-up pair and nine measured pairs. Median elapsed time fell from 791.812 ms at width one to 231.648 ms at width four (3.42×). [Samples](docs/evidence/independent/revised-scheduler.json) |
+| How was execution checked? | 63 tests passed on each of Python 3.12, 3.13 and 3.14, plus two browser/process tests. Python 3.12 combined statement and branch coverage was 97.69%. [Release checklist](docs/RELEASE_CHECKLIST.md) |
+| What does the deterministic demo show? | Offline mock mode recovered 15/15 original anchors with zero model tokens. On the audit's ten held-out cases it produced 7/10 complete answers. [Evaluation](docs/EVALUATION_REPORT.md) |
+| What did a real local model achieve? | Native Ollama Qwen2.5 0.5B recovered 14/15 original anchors. All ten audit holdouts ran to completion, but only 2/10 answers were complete. Evidence coverage was 9/13, unsupported claims 2/13 and median latency 4.38 s. A later 30-case comparison scored the same implementation at 7/30 complete. [Audit results](docs/EVALUATION_REPORT.md) · [Later comparison](docs/EXPERIMENTAL_LEARNINGS.md) |
+
+Use synthetic or operator-approved source text, inspect omissions and verify recommendations before approving an export. One local operator owns the database. There is no user login, hosted-provider quality measurement or multi-tenant isolation. See the [known limitations](docs/KNOWN_LIMITATIONS.md).
+
+**Portfolio walkthrough.** Start with the [five-minute demo](docs/DEMO_GUIDE.md), then read the [project case study](docs/PROJECT_CASE_STUDY.md) and [technical highlights](docs/TECHNICAL_HIGHLIGHTS.md). OpenAI Codex assisted with implementation, tests and documentation. The repository records its contributions and the owner's role in reviewing the work. [AI assistance disclosure](docs/AI_ASSISTANCE.md)
+
 ## Run locally
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run:
