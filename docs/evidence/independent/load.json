@@ -1,0 +1,63 @@
+{
+  "environment": {
+    "python": "3.12.15",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "sqlite": "3.53.1"
+  },
+  "runs": 96,
+  "tasks": 480,
+  "peak_active": 4,
+  "rejected_at_capacity": 6,
+  "baseline": {
+    "rss_bytes": 45780992,
+    "fd_count": 11,
+    "traced_bytes": 475,
+    "sqlite_bytes": 94576
+  },
+  "waves": [
+    {
+      "wall_ms": 305.71,
+      "rss_bytes": 48058368,
+      "fd_count": 11,
+      "traced_bytes": 38221,
+      "sqlite_bytes": 3460616
+    },
+    {
+      "wall_ms": 325.57,
+      "rss_bytes": 48324608,
+      "fd_count": 11,
+      "traced_bytes": 42072,
+      "sqlite_bytes": 4328952
+    },
+    {
+      "wall_ms": 275.83,
+      "rss_bytes": 48447488,
+      "fd_count": 11,
+      "traced_bytes": 46137,
+      "sqlite_bytes": 4435448
+    },
+    {
+      "wall_ms": 244.33,
+      "rss_bytes": 48611328,
+      "fd_count": 11,
+      "traced_bytes": 50701,
+      "sqlite_bytes": 4537872
+    },
+    {
+      "wall_ms": 334.2,
+      "rss_bytes": 48717824,
+      "fd_count": 11,
+      "traced_bytes": 55211,
+      "sqlite_bytes": 4640272
+    },
+    {
+      "wall_ms": 381.97,
+      "rss_bytes": 48824320,
+      "fd_count": 11,
+      "traced_bytes": 58325,
+      "sqlite_bytes": 4750864
+    }
+  ],
+  "peak_traced_bytes": 598939,
+  "integrity_check": "ok"
+}

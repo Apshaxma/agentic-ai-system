@@ -1,77 +1,52 @@
-"""
-agents/base.py
-"""
+"""Agent and tool extension contracts. Registries are configured by trusted Python code."""
 
-from __future__ import annotations
+from typing import Generic, Protocol, TypeVar
+from uuid import UUID
 
-from abc import ABC, abstractmethod
-
-from openai import AsyncOpenAI
-
-from config import settings
-from task import Task
-from utils.logger import get_logger
+from task import AgentInput, AgentOutput, Identifier, Schema, Text
 
 
-class BaseAgent(ABC):
+class RetryableError(Exception):
+    """An execution error which can use the remaining attempt budget."""
 
-    def __init__(self):
-        self.log = get_logger(self.__class__.__name__)
 
-        self._client = AsyncOpenAI(
-            api_key=settings.openai_api_key,
-            base_url=settings.openai_base_url,
-        )
+class ProviderResponseError(Exception):
+    """The upstream response could not be accepted."""
+
+
+class Agent(Protocol):
+    async def run(self, request: AgentInput) -> AgentOutput: ...
+
+
+class ToolInput(Schema):
+    run_id: UUID
+    task_id: Identifier
+    text: Text
+
+
+class Tool(Protocol):
+    @property
+    def requires_approval(self) -> bool: ...
 
     @property
-    @abstractmethod
-    def system_prompt(self):
-        ...
+    def action(self) -> str: ...
 
-    def build_user_prompt(self, task: Task, context: str = "") -> str:
+    async def run(self, request: ToolInput) -> AgentOutput: ...
 
-        prompt = f"""
-Task:
-{task.description}
-"""
 
-        if context:
-            prompt += f"""
+Handler = TypeVar("Handler")
 
-Previous Results:
 
-{context}
-"""
+class Registry(Generic[Handler]):
+    def __init__(self) -> None:
+        self._items: dict[str, Handler] = {}
 
-        return prompt
+    def register(self, name: str, handler: Handler) -> None:
+        if name in self._items:
+            raise ValueError(f"Handler already registered: {name}")
+        self._items[name] = handler
 
-    async def _call_llm(self, user_prompt: str):
-
-        response = await self._client.chat.completions.create(
-
-            model=settings.openai_model,
-
-            messages=[
-
-                {
-                    "role": "system",
-                    "content": self.system_prompt,
-                },
-
-                {
-                    "role": "user",
-                    "content": user_prompt,
-                },
-            ],
-
-            max_tokens=256,
-
-            temperature=0.1,
-
-        )
-
-        return response.choices[0].message.content
-
-    @abstractmethod
-    async def run(self, task: Task, context="", **kwargs):
-        ...
+    def get(self, name: str) -> Handler:
+        if name not in self._items:
+            raise ValueError(f"Handler not registered: {name}")
+        return self._items[name]

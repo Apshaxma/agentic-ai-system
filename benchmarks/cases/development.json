@@ -1,0 +1,71 @@
+[
+  {
+    "id": "incident-timeline",
+    "template": "document",
+    "query": "Summarize the event and assigned follow-up.",
+    "sources": [
+      "Worker A paused at noon.\nAction: record the restart time."
+    ],
+    "gold": {
+      "source-1:1": "fact",
+      "source-1:2": "recommendation"
+    }
+  },
+  {
+    "id": "supplier-comparison",
+    "template": "research",
+    "query": "Compare delivery estimates in the quotations.",
+    "sources": [
+      "Vendor Red quoted 8 business days.",
+      "Vendor Blue quoted 11 business days."
+    ],
+    "gold": {
+      "source-1:1": "fact",
+      "source-2:1": "fact"
+    }
+  },
+  {
+    "id": "release-handoff",
+    "template": "report",
+    "query": "Report the deployment and next action.",
+    "sources": [
+      "Build 320 was deployed on Monday.\nNext action: verify the invoice export."
+    ],
+    "gold": {
+      "source-1:1": "fact",
+      "source-1:2": "recommendation"
+    }
+  },
+  {
+    "id": "no-source",
+    "template": "research",
+    "query": "What was last month's defect count?",
+    "sources": [],
+    "gold": {}
+  },
+  {
+    "id": "negative-result",
+    "template": "document",
+    "query": "Did the check identify a defect?",
+    "sources": [
+      "The inspection found no cracked seals."
+    ],
+    "gold": {
+      "source-1:1": "fact"
+    }
+  },
+  {
+    "id": "background-noise",
+    "template": "research",
+    "query": "What was the measured turnaround time?",
+    "sources": [
+      "The turnaround was 19 minutes.\nThe cafeteria serves breakfast at eight."
+    ],
+    "gold": {
+      "source-1:1": "fact"
+    },
+    "other_roles": {
+      "source-1:2": "fact"
+    }
+  }
+]

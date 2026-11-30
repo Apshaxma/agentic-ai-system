@@ -1,0 +1,169 @@
+{
+  "environment": {
+    "python": "3.12.15",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "sqlite": "3.53.1"
+  },
+  "split": "development",
+  "dataset_sha256": "616b3c80c8bdfef89d5b18194eebeed4b2ade8871cb42c6b90e35230bea7c9b3",
+  "provider": "ollama",
+  "model": "qwen2.5:0.5b",
+  "cases": [
+    {
+      "id": "incident-timeline",
+      "status": "succeeded",
+      "completed": true,
+      "expected": 2,
+      "covered": 2,
+      "claims": [
+        {
+          "id": "source-1:1",
+          "kind": "fact",
+          "quote": "Worker A paused at noon.",
+          "exact": true,
+          "supported": true,
+          "gold_match": true
+        },
+        {
+          "id": "source-1:2",
+          "kind": "recommendation",
+          "quote": "Action: record the restart time.",
+          "exact": true,
+          "supported": true,
+          "gold_match": true
+        }
+      ],
+      "report": "# Report\n\n## Question\nSummarize the event and assigned follow-up.\n\n## Findings\n- [source-1:1] Worker A paused at noon.\n\n## Source recommendations\n- [source-1:2] Action: record the restart time.\n\n## Limits\nSource quotations only. External accuracy and relevance require review. Context lines: 0. Unclassified lines: 0. Lines outside input bounds: 0. Claims outside report budget: 0.",
+      "latency_ms": 4178.63,
+      "input_tokens": 325,
+      "output_tokens": 17,
+      "calls": 2
+    },
+    {
+      "id": "supplier-comparison",
+      "status": "succeeded",
+      "completed": false,
+      "expected": 2,
+      "covered": 0,
+      "claims": [],
+      "report": "# Report\n\n## Question\nCompare delivery estimates in the quotations.\n\n## Findings\nNo supported factual finding.\n\n## Source recommendations\nNo supported recommendation.\n\n## Limits\nSource quotations only. External accuracy and relevance require review. Context lines: 2. Unclassified lines: 0. Lines outside input bounds: 0. Claims outside report budget: 0.",
+      "latency_ms": 6185.93,
+      "input_tokens": 626,
+      "output_tokens": 28,
+      "calls": 4
+    },
+    {
+      "id": "release-handoff",
+      "status": "succeeded",
+      "completed": true,
+      "expected": 2,
+      "covered": 2,
+      "claims": [
+        {
+          "id": "source-1:1",
+          "kind": "fact",
+          "quote": "Build 320 was deployed on Monday.",
+          "exact": true,
+          "supported": true,
+          "gold_match": true
+        },
+        {
+          "id": "source-1:2",
+          "kind": "recommendation",
+          "quote": "Next action: verify the invoice export.",
+          "exact": true,
+          "supported": true,
+          "gold_match": true
+        }
+      ],
+      "report": "# Report\n\n## Question\nReport the deployment and next action.\n\n## Findings\n- [source-1:1] Build 320 was deployed on Monday.\n\n## Source recommendations\n- [source-1:2] Next action: verify the invoice export.\n\n## Limits\nSource quotations only. External accuracy and relevance require review. Context lines: 0. Unclassified lines: 0. Lines outside input bounds: 0. Claims outside report budget: 0.",
+      "latency_ms": 4068.66,
+      "input_tokens": 328,
+      "output_tokens": 17,
+      "calls": 2
+    },
+    {
+      "id": "no-source",
+      "status": "succeeded",
+      "completed": true,
+      "expected": 0,
+      "covered": 0,
+      "claims": [],
+      "report": "# Report\n\n## Question\nWhat was last month's defect count?\n\n## Findings\nNo supported factual finding.\n\n## Source recommendations\nNo supported recommendation.\n\n## Limits\nSource quotations only. External accuracy and relevance require review. Context lines: 0. Unclassified lines: 0. Lines outside input bounds: 0. Claims outside report budget: 0.",
+      "latency_ms": 6.14,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "calls": 0
+    },
+    {
+      "id": "negative-result",
+      "status": "succeeded",
+      "completed": true,
+      "expected": 1,
+      "covered": 1,
+      "claims": [
+        {
+          "id": "source-1:1",
+          "kind": "fact",
+          "quote": "The inspection found no cracked seals.",
+          "exact": true,
+          "supported": true,
+          "gold_match": true
+        }
+      ],
+      "report": "# Report\n\n## Question\nDid the check identify a defect?\n\n## Findings\n- [source-1:1] The inspection found no cracked seals.\n\n## Source recommendations\nNo supported recommendation.\n\n## Limits\nSource quotations only. External accuracy and relevance require review. Context lines: 0. Unclassified lines: 0. Lines outside input bounds: 0. Claims outside report budget: 0.",
+      "latency_ms": 1294.96,
+      "input_tokens": 187,
+      "output_tokens": 6,
+      "calls": 1
+    },
+    {
+      "id": "background-noise",
+      "status": "succeeded",
+      "completed": false,
+      "expected": 1,
+      "covered": 1,
+      "claims": [
+        {
+          "id": "source-1:1",
+          "kind": "fact",
+          "quote": "The turnaround was 19 minutes.",
+          "exact": true,
+          "supported": true,
+          "gold_match": true
+        },
+        {
+          "id": "source-1:2",
+          "kind": "fact",
+          "quote": "The cafeteria serves breakfast at eight.",
+          "exact": true,
+          "supported": true,
+          "gold_match": false
+        }
+      ],
+      "report": "# Report\n\n## Question\nWhat was the measured turnaround time?\n\n## Findings\n- [source-1:1] The turnaround was 19 minutes.\n- [source-1:2] The cafeteria serves breakfast at eight.\n\n## Source recommendations\nNo supported recommendation.\n\n## Limits\nSource quotations only. External accuracy and relevance require review. Context lines: 0. Unclassified lines: 0. Lines outside input bounds: 0. Claims outside report budget: 0.",
+      "latency_ms": 3927.88,
+      "input_tokens": 322,
+      "output_tokens": 18,
+      "calls": 2
+    }
+  ],
+  "totals": {
+    "cases": 6,
+    "workflow_success": 6,
+    "task_complete": 4,
+    "claims": 7,
+    "citation_supported": 7,
+    "relevant_and_correctly_typed": 6,
+    "factual_claims": 5,
+    "supported_facts": 5,
+    "unsupported": 0,
+    "unsupported_recommendations": 0,
+    "expected": 8,
+    "covered": 6,
+    "median_latency_ms": 3998.27,
+    "calls": 11,
+    "input_tokens": 1788,
+    "output_tokens": 86
+  }
+}

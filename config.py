@@ -1,39 +1,36 @@
-"""
-config.py — Central application configuration via pydantic-settings.
-All tuneable knobs (LLM endpoint, retry policy, batching) live here.
+"""Environment configuration for the local engine."""
 
-Default backend: Ollama (http://localhost:11434/v1)
-To switch to OpenAI, set OPENAI_BASE_URL and OPENAI_API_KEY in your .env.
-"""
+from pathlib import Path
+from typing import Literal
 
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from task import RetryPolicy
 
 
 class Settings(BaseSettings):
-    """Application-wide settings loaded from environment variables or .env file."""
+    model_config = SettingsConfigDict(env_prefix="ENGINE_", env_file=".env", extra="ignore")
 
-    model_config = SettingsConfigDict(
-        env_file=".env", env_file_encoding="utf-8", extra="ignore"
-    )
+    provider: Literal["mock", "ollama", "compatible"] = "mock"
+    endpoint: str = ""
+    model: str = ""
+    api_key: SecretStr | None = None
+    data_dir: Path = Path(".engine")
+    concurrency: int = Field(default=4, ge=1, le=32)
+    per_run_concurrency: int = Field(default=4, ge=1, le=32)
+    max_event_streams: int = Field(default=32, ge=1, le=128)
+    max_live_runs: int = Field(default=16, ge=1, le=64)
+    max_attempts: int = Field(default=3, ge=1, le=8)
+    task_timeout: float = Field(default=60, gt=0, le=300)
+    retry_base_delay: float = Field(default=0.25, ge=0, le=60)
+    retry_max_delay: float = Field(default=5, ge=0, le=120)
+    mock_delay: float = Field(default=0.15, ge=0, le=5)
 
-    # ── LLM backend (Ollama by default) ───────────────────────────────────────
-    # Ollama exposes an OpenAI-compatible API at /v1, so the same AsyncOpenAI
-    # client works with zero code changes.  Just pull your model first:
-    #   ollama pull llama3.1
-    openai_api_key: str = "ollama"               # Ollama ignores this; client requires it
-    openai_base_url: str = "http://localhost:11434/v1"
-    openai_model: str = "phi3:mini"               # change to any model you have pulled
-
-    # ── Retry policy ──────────────────────────────────────────────────────────
-    max_retries: int = 3
-    retry_base_delay: float = 1.0   # seconds; doubles on each attempt
-
-    # ── Batching ──────────────────────────────────────────────────────────────
-    batch_size: int = 3
-
-    # ── Misc ──────────────────────────────────────────────────────────────────
-    log_level: str = "INFO"
-    simulate_failure: bool = True   # inject a simulated timeout in Retriever
-
-
-settings = Settings()
+    def policy(self) -> RetryPolicy:
+        return RetryPolicy(
+            attempts=self.max_attempts,
+            timeout=self.task_timeout,
+            base_delay=self.retry_base_delay,
+            max_delay=self.retry_max_delay,
+        )

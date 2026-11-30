@@ -1,0 +1,208 @@
+{
+  "environment": {
+    "python": "3.12.15",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "sqlite": "3.53.1"
+  },
+  "provider": "compatible",
+  "model": "qwen2.5:0.5b",
+  "anchors_passed": 0,
+  "anchors_total": 15,
+  "workflows": {
+    "research": {
+      "status": "succeeded",
+      "wall_ms": 18493.138,
+      "anchor_checks": {
+        "daylight": false,
+        "shade": false,
+        "interconnection": false,
+        "night": false,
+        "transmission": false,
+        "contract": false
+      },
+      "structural_checks": {
+        "## Question": true,
+        "## Findings": true,
+        "## Limits": true
+      },
+      "validator_output": "Report citations, rendered statements and omission counts verified.",
+      "report": "# Report\n\n## Question\nHow should a campus choose between rooftop solar and a share in offshore wind?\n\n## Findings\nNo supported factual finding.\n\n## Source recommendations\nNo supported recommendation.\n\n## Limits\nSource quotations only. External accuracy and relevance require review. Context lines: 0. Unclassified lines: 6. Lines outside input bounds: 0. Claims outside report budget: 0.",
+      "nodes": {
+        "analyze": {
+          "status": "succeeded",
+          "error": null,
+          "latency_ms": 0.175,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null
+          }
+        },
+        "source-1": {
+          "status": "succeeded",
+          "error": null,
+          "latency_ms": 10429.864,
+          "usage": {
+            "input_tokens": 402,
+            "output_tokens": 72
+          }
+        },
+        "source-2": {
+          "status": "succeeded",
+          "error": null,
+          "latency_ms": 8050.355,
+          "usage": {
+            "input_tokens": 390,
+            "output_tokens": 70
+          }
+        },
+        "validate": {
+          "status": "succeeded",
+          "error": null,
+          "latency_ms": 0.249,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null
+          }
+        },
+        "write": {
+          "status": "succeeded",
+          "error": null,
+          "latency_ms": 1.162,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null
+          }
+        }
+      }
+    },
+    "document": {
+      "status": "succeeded",
+      "wall_ms": 12047.483,
+      "anchor_checks": {
+        "6,000": false,
+        "09:24": false,
+        "10:05": false,
+        "queue-age": false
+      },
+      "structural_checks": {
+        "## Question": true,
+        "## Findings": true,
+        "## Limits": true
+      },
+      "validator_output": "Report citations, rendered statements and omission counts verified.",
+      "report": "# Report\n\n## Question\nWhat decisions and follow-ups should the reliability team take from this incident?\n\n## Findings\nNo supported factual finding.\n\n## Source recommendations\nNo supported recommendation.\n\n## Limits\nSource quotations only. External accuracy and relevance require review. Context lines: 0. Unclassified lines: 5. Lines outside input bounds: 0. Claims outside report budget: 0.",
+      "nodes": {
+        "analyze": {
+          "status": "succeeded",
+          "error": null,
+          "latency_ms": 0.158,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null
+          }
+        },
+        "source-1": {
+          "status": "succeeded",
+          "error": null,
+          "latency_ms": 12042.048,
+          "usage": {
+            "input_tokens": 484,
+            "output_tokens": 64
+          }
+        },
+        "validate": {
+          "status": "succeeded",
+          "error": null,
+          "latency_ms": 0.206,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null
+          }
+        },
+        "write": {
+          "status": "succeeded",
+          "error": null,
+          "latency_ms": 0.166,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null
+          }
+        }
+      }
+    },
+    "report": {
+      "status": "succeeded",
+      "wall_ms": 16549.657,
+      "anchor_checks": {
+        "99.9": false,
+        "two alerts": false,
+        "failover": false,
+        "three tickets": false,
+        "queue-age": false
+      },
+      "structural_checks": {
+        "## Question": true,
+        "## Findings": true,
+        "## Limits": true
+      },
+      "validator_output": "Report citations, rendered statements and omission counts verified.",
+      "report": "# Report\n\n## Question\nPrepare a weekly service reliability brief from the supplied operational notes.\n\n## Findings\nNo supported factual finding.\n\n## Source recommendations\nNo supported recommendation.\n\n## Limits\nSource quotations only. External accuracy and relevance require review. Context lines: 0. Unclassified lines: 8. Lines outside input bounds: 0. Claims outside report budget: 0.",
+      "nodes": {
+        "analyze": {
+          "status": "succeeded",
+          "error": null,
+          "latency_ms": 0.246,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null
+          }
+        },
+        "export": {
+          "status": "succeeded",
+          "error": null,
+          "latency_ms": 7.433,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null
+          }
+        },
+        "source-1": {
+          "status": "succeeded",
+          "error": null,
+          "latency_ms": 9483.064,
+          "usage": {
+            "input_tokens": 418,
+            "output_tokens": 59
+          }
+        },
+        "source-2": {
+          "status": "succeeded",
+          "error": null,
+          "latency_ms": 6990.475,
+          "usage": {
+            "input_tokens": 394,
+            "output_tokens": 48
+          }
+        },
+        "validate": {
+          "status": "succeeded",
+          "error": null,
+          "latency_ms": 0.174,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null
+          }
+        },
+        "write": {
+          "status": "succeeded",
+          "error": null,
+          "latency_ms": 10.268,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null
+          }
+        }
+      }
+    }
+  }
+}

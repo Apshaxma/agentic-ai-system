@@ -1,80 +1,55 @@
-"""
-agents/retriever.py — Retriever Agent.
+"""Obtain a bounded, citation-checked classification of each eligible source line."""
 
-Gathers factual information on the topic described in the task.
-Includes an optional simulated timeout on the first attempt to demonstrate
-the retry mechanism (controlled by config.settings.simulate_failure).
-"""
-
-from __future__ import annotations
-
-import asyncio
-import random
-
-from config import settings
-from task import Task
-from utils.logger import get_logger
-from utils.retry import async_retry
-from agents.base import BaseAgent
-
-log = get_logger(__name__)
-
-# Track how many times a retriever task has been attempted across the process.
-# Used to make the first attempt fail and subsequent attempts succeed.
-_failure_registry: dict[str, int] = {}
+from agents.evidence import Role, catalog, dispositions
+from agents.providers import Provider
+from task import AgentInput, AgentOutput, Claim, EvidenceReview, Usage
 
 
-class RetrieverAgent(BaseAgent):
-    """
-    Retrieves information about a subject using the LLM as a knowledge source.
+class RetrieverAgent:
+    def __init__(self, provider: Provider) -> None:
+        self.provider = provider
 
-    In a production system this would query external APIs, vector stores, or
-    web search.  Here it uses the LLM directly, keeping the demo self-contained.
-    """
+    async def run(self, request: AgentInput) -> AgentOutput:
+        records, omitted = catalog(request)
+        roles: dict[int, Role] = {}
+        usages: list[Usage] = []
+        for round_number in range(2):
+            pending = [r for r in records if roles.get(r.line) not in ("fact", "recommendation")]
+            if not pending:
+                break
+            selection = request.model_copy(
+                update={
+                    "review_lines": tuple(r.line for r in pending),
+                    "verify_selection": bool(round_number),
+                }
+            )
+            response = await self.provider.complete(selection)
+            usages.append(response.usage)
+            roles.update(dispositions(response.text, pending))
 
-    @property
-    def system_prompt(self):
-
-       return """
-You are a Retrieval Agent.
-
-Return ONLY factual information.
-
-Output exactly 5 bullet points.
-
-Maximum 80 words.
-
-Do not explain your reasoning.
-
-Do not invent sources.
-
-Be concise.
-"""
-
-    @async_retry(max_attempts=settings.max_retries, base_delay=settings.retry_base_delay)
-    async def run(self, task: Task, context: str = "", **kwargs) -> str:
-        """
-        Retrieve information for the given task.
-
-        The first execution attempt for a given task_id will raise a simulated
-        TimeoutError when `settings.simulate_failure` is True.  This lets the
-        retry decorator kick in and showcases the failure-recovery path.
-        """
-        attempt: int = kwargs.get("_attempt", 1)
-
-        # ── Simulated failure (first attempt only, for the first retriever task) ──
-        if settings.simulate_failure and attempt == 1:
-            global _failure_registry
-            prior = _failure_registry.get(task.id, 0)
-            if prior == 0:
-                _failure_registry[task.id] = 1
-                task.retries += 1
-                log.warning("Simulating timeout for task %s (attempt %d)", task.id[:8], attempt)
-                raise TimeoutError(f"Simulated network timeout on task {task.id[:8]}")
-
-        log.info("Retriever running for: %s (attempt %d)", task.description[:60], attempt)
-
-        user_prompt = self.build_user_prompt(task, context)
-        result = await self._call_llm(user_prompt)
-        log.info("Retriever completed: %s", task.id[:8])
-        return result
+        claims = []
+        for record in records:
+            role = roles.get(record.line)
+            if role == "fact" or role == "recommendation":
+                claims.append(Claim(citation=record.citation, kind=role))
+        context = sum(role == "context" for role in roles.values())
+        review = EvidenceReview(
+            records=tuple(records),
+            claims=tuple(claims),
+            context=context,
+            uncertain=len(records) - len(claims) - context,
+            omitted=omitted,
+            calls=len(usages),
+        )
+        # If any call omitted a counter, the total for that counter is unknown.
+        inputs = [usage.input_tokens for usage in usages]
+        outputs = [usage.output_tokens for usage in usages]
+        usage = Usage(
+            input_tokens=None if None in inputs else sum(n for n in inputs if n is not None),
+            output_tokens=None if None in outputs else sum(n for n in outputs if n is not None),
+        )
+        return AgentOutput(
+            text=f"Reviewed {len(records)} source lines. Cited {len(claims)}.",
+            usage=usage,
+            review=review,
+        )

@@ -1,0 +1,53 @@
+name: Engineering checks
+
+on:
+  pull_request:
+  push:
+    branches: [main, upgrade/v2]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  quality:
+    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@94527f2e458b27549849d47d273a16bec83a01e9 # v7
+        with:
+          version: "0.13.0"
+          python-version: ${{ matrix.python }}
+      - run: uv sync --locked
+      - run: uv run --locked ruff check . && uv run --locked ruff format --check .
+      - run: uv run --locked mypy
+      - run: uv run --locked pytest --cov --cov-branch --cov-report=term-missing --cov-fail-under=85
+      - if: matrix.python == '3.12'
+        run: |
+          uv export --locked --no-dev --no-emit-project --quiet -o /tmp/engine-runtime.txt
+          uv run --locked pip-audit --strict --require-hashes --disable-pip -r /tmp/engine-runtime.txt
+      - if: matrix.python == '3.12'
+        run: |
+          uv run --locked --group browser playwright install --with-deps --only-shell chromium
+          uv run --locked --group browser pytest verification -q
+
+  container:
+    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - run: docker build --tag agentic-ai-system:ci .
+      - name: Verify loopback run, checkpoint and replay after recreation
+        run: python3 verification/container_smoke.py agentic-ai-system:ci

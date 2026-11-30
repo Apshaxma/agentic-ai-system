@@ -1,0 +1,100 @@
+{
+  "environment": {
+    "python": "3.12.15",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "sqlite": "3.53.1"
+  },
+  "warmup_pairs": 1,
+  "measured_pairs": 9,
+  "dag": "16 independent source nodes followed by one fan-in",
+  "mock_io_delay_ms": 40.0,
+  "median": {
+    "1": {
+      "wall_ms": 791.812,
+      "peak_heap_bytes": 227011
+    },
+    "4": {
+      "wall_ms": 231.648,
+      "peak_heap_bytes": 223535
+    }
+  },
+  "samples": {
+    "1": [
+      {
+        "wall_ms": 765.529,
+        "peak_heap_bytes": 229471
+      },
+      {
+        "wall_ms": 780.82,
+        "peak_heap_bytes": 227998
+      },
+      {
+        "wall_ms": 756.909,
+        "peak_heap_bytes": 227152
+      },
+      {
+        "wall_ms": 881.42,
+        "peak_heap_bytes": 225238
+      },
+      {
+        "wall_ms": 791.812,
+        "peak_heap_bytes": 228029
+      },
+      {
+        "wall_ms": 830.58,
+        "peak_heap_bytes": 223033
+      },
+      {
+        "wall_ms": 810.388,
+        "peak_heap_bytes": 227011
+      },
+      {
+        "wall_ms": 872.257,
+        "peak_heap_bytes": 220619
+      },
+      {
+        "wall_ms": 776.72,
+        "peak_heap_bytes": 226079
+      }
+    ],
+    "4": [
+      {
+        "wall_ms": 245.816,
+        "peak_heap_bytes": 226955
+      },
+      {
+        "wall_ms": 231.648,
+        "peak_heap_bytes": 226859
+      },
+      {
+        "wall_ms": 232.179,
+        "peak_heap_bytes": 222856
+      },
+      {
+        "wall_ms": 308.84,
+        "peak_heap_bytes": 224390
+      },
+      {
+        "wall_ms": 210.243,
+        "peak_heap_bytes": 220693
+      },
+      {
+        "wall_ms": 221.135,
+        "peak_heap_bytes": 224844
+      },
+      {
+        "wall_ms": 251.114,
+        "peak_heap_bytes": 217250
+      },
+      {
+        "wall_ms": 225.821,
+        "peak_heap_bytes": 223535
+      },
+      {
+        "wall_ms": 223.258,
+        "peak_heap_bytes": 215529
+      }
+    ]
+  },
+  "median_speedup": 3.418
+}

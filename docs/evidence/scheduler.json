@@ -1,0 +1,100 @@
+{
+  "environment": {
+    "python": "3.12.15",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "sqlite": "3.53.1"
+  },
+  "warmup_pairs": 1,
+  "measured_pairs": 9,
+  "dag": "16 independent source nodes followed by one fan-in",
+  "mock_io_delay_ms": 40.0,
+  "median": {
+    "1": {
+      "wall_ms": 843.61,
+      "peak_heap_bytes": 141340
+    },
+    "4": {
+      "wall_ms": 247.983,
+      "peak_heap_bytes": 140574
+    }
+  },
+  "samples": {
+    "1": [
+      {
+        "wall_ms": 828.682,
+        "peak_heap_bytes": 143473
+      },
+      {
+        "wall_ms": 810.905,
+        "peak_heap_bytes": 141534
+      },
+      {
+        "wall_ms": 1015.916,
+        "peak_heap_bytes": 142510
+      },
+      {
+        "wall_ms": 843.61,
+        "peak_heap_bytes": 138670
+      },
+      {
+        "wall_ms": 865.168,
+        "peak_heap_bytes": 141942
+      },
+      {
+        "wall_ms": 958.421,
+        "peak_heap_bytes": 136286
+      },
+      {
+        "wall_ms": 846.934,
+        "peak_heap_bytes": 141340
+      },
+      {
+        "wall_ms": 824.204,
+        "peak_heap_bytes": 133998
+      },
+      {
+        "wall_ms": 789.903,
+        "peak_heap_bytes": 140894
+      }
+    ],
+    "4": [
+      {
+        "wall_ms": 237.032,
+        "peak_heap_bytes": 141754
+      },
+      {
+        "wall_ms": 246.143,
+        "peak_heap_bytes": 141806
+      },
+      {
+        "wall_ms": 248.564,
+        "peak_heap_bytes": 139371
+      },
+      {
+        "wall_ms": 329.614,
+        "peak_heap_bytes": 141358
+      },
+      {
+        "wall_ms": 247.983,
+        "peak_heap_bytes": 136638
+      },
+      {
+        "wall_ms": 206.066,
+        "peak_heap_bytes": 140574
+      },
+      {
+        "wall_ms": 267.748,
+        "peak_heap_bytes": 134422
+      },
+      {
+        "wall_ms": 258.984,
+        "peak_heap_bytes": 140126
+      },
+      {
+        "wall_ms": 214.212,
+        "peak_heap_bytes": 140830
+      }
+    ]
+  },
+  "median_speedup": 3.402
+}
