@@ -9,8 +9,8 @@
 | Concurrent execution | Six saturated waves admitted 96 runs, each with four roots and a join. All 480 tasks ran exactly once. Peak active attempts reached four with a per-run limit of three. Six excess runs were rejected. All runners and wake signals retired. SQLite integrity check returned `ok`. |
 | Crash, faults and approvals | A killed server recovered an ordinary attempt, exhausted budgets stopped retries, saved retry deadlines held, and a replayed cursor returned the expected suffix. Simulated journal failures rolled back transitions and events. A started tool whose success could not be recorded was classified uncertain. Four concurrent approval requests produced one decision and one attempted export. |
 | Container | No-cache BuildKit build succeeded using locked packages and digest-pinned Python and uv sources. The runtime contains the repository notice. The uv build tool is mounted during installation. Running as UID 10001, the image completed a streamed run. A new container on the same named volume returned the same checkpoint and all 13 committed events. [Smoke result](evidence/independent/container.json) |
-| Quality and hosted interoperability | Native Ollama recovered the incident evidence. Other new inputs still failed relevance and completeness. The loopback compatible service accepted requests but produced poor classifications. Hosted compatibility and hosted CI have no execution evidence. |
-| Rights and publication | No repository license grant has been selected. The local branch and draft PR body are ready for review. Pushing, remote PR creation and any publication or deployment require the owner's decision. |
+| Quality and hosted interoperability | Native Ollama recovered the incident evidence. Other new inputs still failed relevance and completeness. The loopback compatible service accepted requests but produced poor classifications. Hosted model compatibility remains unmeasured. Hosted CI passed for the reviewed PR head. [Run](https://github.com/Apshaxma/agentic-ai-system/actions/runs/46404201939) |
+| Rights and publication | No repository license grant has been selected. Draft PR #1 is open. Publication and deployment remain on hold. |
 
 ## Deployment and CI review
 
@@ -24,7 +24,7 @@ python3 verification/container_smoke.py agentic-audit:local
 actionlint .github/workflows/ci.yml
 ```
 
-The PR workflow uses a read-only contents token, pinned action SHAs, disabled credential persistence, a three-version Python matrix and a separate container job. The 3.12 job audits locked runtime dependencies and runs Chromium tests. Jobs now have 20-minute timeouts and explicit Bash semantics. The container job verifies recreation on a private disposable volume. The unfiltered `pull_request` trigger accepts an opened draft PR. GitHub repository settings, fork approval and runner availability can affect execution. The hosted status is pending. [Workflow](../.github/workflows/ci.yml) · [GitHub event reference](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request)
+The PR workflow uses a read-only contents token, pinned action SHAs, disabled credential persistence, a three-version Python matrix and a separate container job. The 3.12 job audits locked runtime dependencies and runs Chromium tests. Jobs now have 20-minute timeouts and explicit Bash semantics. The container job verifies recreation on a private disposable volume. The unfiltered `pull_request` trigger accepts an opened draft PR. GitHub repository settings, fork approval and runner availability can affect execution. All four Actions jobs passed on the draft PR. [Workflow](../.github/workflows/ci.yml) · [GitHub event reference](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request)
 
 The upstream advertised `main` at `21aeaad` as its sole branch. The prepared draft targets `main` from local `codex/independent-release-audit`. That comparison includes the original upgrade commits. Reviewers can also compare `ba4efdc..HEAD` to isolate this audit's implementation and evidence. Opening a draft against `upgrade/v2` would require publishing an additional remote base branch. The preparation used the existing remote base.
 
@@ -43,6 +43,6 @@ The Linux runtime has 20 Python distributions. Their installed metadata identifi
 
 ## Decisions outstanding
 
-1. **Remote review.** Authorize pushing the local audit branch and opening a draft PR against `main` if hosted CI should run.
-2. **Intended release.** Decide whether the supported product is a supervised local engine. An unattended analyst needs a model and an independently reviewed evaluation corpus that meet an owner-defined acceptance threshold. The present held-out results do not justify that use.
+1. **Remote review.** [Draft PR #1](https://github.com/Apshaxma/agentic-ai-system/pull/1) remains open against `main`. The local portfolio supplement awaits owner review.
+2. **Intended release.** The selected scope is a supervised, single-operator local prototype. An unattended analyst needs a model and an independently reviewed evaluation corpus that meet an owner-defined acceptance threshold. The present held-out results do not justify that use.
 3. **Distribution.** A rights holder chooses whether to grant a license and clears relevant third-party distribution obligations. Hosted-provider support requires a designated model, authorized endpoint and usage budget if it is to be part of the release claim.

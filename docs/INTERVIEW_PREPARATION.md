@@ -44,11 +44,4 @@ Use a fixture run and one test to support each claim. Explain which changes you 
 
 ## Five-minute demonstration
 
-| Time | What to demonstrate |
-|---|---|
-| 0:00–0:45 | Start the mock server. Describe the DAG and open the Research example. Point out independent source nodes and the analysis fan-in. |
-| 0:45–1:35 | Open Write report, then Validate. Show supplied evidence and explain the difference between a heading check and factual verification. |
-| 1:35–2:30 | Run the Report example. Inspect the export preview and approve it. Show the file written under the engine data directory. |
-| 2:30–3:25 | Select the completed run and scrub the replay timeline. Explain why a second browser can read the same journal without consuming events. |
-| 3:25–4:20 | Show the Kahn implementation and the abrupt restart test. Explain the two concurrency limits and the uncertain-tool recovery rule. |
-| 4:20–5:00 | Show measured scheduler results and the live Ollama evidence. Name one model omission, one remaining operational limitation, and one extension you would prioritize. |
+Follow the [timed walkthrough](DEMO_GUIDE.md). Be ready to explain why a valid citation can still be a bad answer. In the reserved comparison every experimental reference resolved, yet the verifier returned only 12 of 45 required records. Distinguish the author's measured results, your own review and Codex's contributions. [Experiment](EXPERIMENTAL_LEARNINGS.md) · [Disclosure](AI_ASSISTANCE.md)
