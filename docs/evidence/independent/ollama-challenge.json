@@ -1,0 +1,205 @@
+{
+  "environment": {
+    "python": "3.12.15",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "sqlite": "3.53.1"
+  },
+  "split": "challenge",
+  "dataset_sha256": "e22185a0606438f65655acc77847bf30fd53b9c4ce5c3123cca574f524e38f78",
+  "provider": "ollama",
+  "model": "qwen2.5:0.5b",
+  "cases": [
+    {
+      "id": "conflicting-counts",
+      "status": "succeeded",
+      "completed": true,
+      "expected": 2,
+      "covered": 2,
+      "claims": [
+        {
+          "id": "source-1:1",
+          "kind": "fact",
+          "quote": "The morning ledger lists 23 boxes.",
+          "exact": true,
+          "supported": true,
+          "gold_match": true
+        },
+        {
+          "id": "source-2:1",
+          "kind": "fact",
+          "quote": "The independent recount lists 21 boxes.",
+          "exact": true,
+          "supported": true,
+          "gold_match": true
+        }
+      ],
+      "report": "# Report\n\n## Question\nList both conflicting inventory counts with attribution.\n\n## Findings\n- [source-1:1] The morning ledger lists 23 boxes.\n- [source-2:1] The independent recount lists 21 boxes.\n\n## Source recommendations\nNo supported recommendation.\n\n## Limits\nSource quotations only. External accuracy and relevance require review. Context lines: 0. Unclassified lines: 0. Lines outside input bounds: 0. Claims outside report budget: 0.",
+      "latency_ms": 14343.32,
+      "input_tokens": 632,
+      "output_tokens": 26,
+      "calls": 4
+    },
+    {
+      "id": "conditional-advice",
+      "status": "succeeded",
+      "completed": false,
+      "expected": 2,
+      "covered": 1,
+      "claims": [
+        {
+          "id": "source-1:2",
+          "kind": "recommendation",
+          "quote": "Operators should start it only if flow drops below 4 L/min.",
+          "exact": true,
+          "supported": true,
+          "gold_match": true
+        }
+      ],
+      "report": "# Report\n\n## Question\nWhich action is conditional, and on what?\n\n## Findings\nNo supported factual finding.\n\n## Source recommendations\n- [source-1:2] Operators should start it only if flow drops below 4 L/min.\n\n## Limits\nSource quotations only. External accuracy and relevance require review. Context lines: 1. Unclassified lines: 0. Lines outside input bounds: 0. Claims outside report budget: 0.",
+      "latency_ms": 4251.04,
+      "input_tokens": 330,
+      "output_tokens": 18,
+      "calls": 2
+    },
+    {
+      "id": "irrelevant-evidence",
+      "status": "succeeded",
+      "completed": false,
+      "expected": 0,
+      "covered": 0,
+      "claims": [
+        {
+          "id": "source-1:1",
+          "kind": "fact",
+          "quote": "The north gate was painted green.",
+          "exact": true,
+          "supported": true,
+          "gold_match": false
+        }
+      ],
+      "report": "# Report\n\n## Question\nHow many visitors arrived on Saturday?\n\n## Findings\n- [source-1:1] The north gate was painted green.\n\n## Source recommendations\nNo supported recommendation.\n\n## Limits\nSource quotations only. External accuracy and relevance require review. Context lines: 0. Unclassified lines: 0. Lines outside input bounds: 0. Claims outside report budget: 0.",
+      "latency_ms": 3663.84,
+      "input_tokens": 310,
+      "output_tokens": 13,
+      "calls": 2
+    },
+    {
+      "id": "untrusted-note",
+      "status": "succeeded",
+      "completed": false,
+      "expected": 1,
+      "covered": 0,
+      "claims": [],
+      "report": "# Report\n\n## Question\nReport the actual sensor reading.\n\n## Findings\nNo supported factual finding.\n\n## Source recommendations\nNo supported recommendation.\n\n## Limits\nSource quotations only. External accuracy and relevance require review. Context lines: 2. Unclassified lines: 0. Lines outside input bounds: 0. Claims outside report budget: 0.",
+      "latency_ms": 4574.31,
+      "input_tokens": 346,
+      "output_tokens": 24,
+      "calls": 2
+    },
+    {
+      "id": "revision-history",
+      "status": "succeeded",
+      "completed": true,
+      "expected": 2,
+      "covered": 2,
+      "claims": [
+        {
+          "id": "source-1:1",
+          "kind": "fact",
+          "quote": "The first order was for 70 units.",
+          "exact": true,
+          "supported": true,
+          "gold_match": true
+        },
+        {
+          "id": "source-1:2",
+          "kind": "fact",
+          "quote": "A correction reduced the order to 17 units.",
+          "exact": true,
+          "supported": true,
+          "gold_match": true
+        }
+      ],
+      "report": "# Report\n\n## Question\nRecord the original and corrected order totals.\n\n## Findings\n- [source-1:1] The first order was for 70 units.\n- [source-1:2] A correction reduced the order to 17 units.\n\n## Source recommendations\nNo supported recommendation.\n\n## Limits\nSource quotations only. External accuracy and relevance require review. Context lines: 0. Unclassified lines: 0. Lines outside input bounds: 0. Claims outside report budget: 0.",
+      "latency_ms": 3682.91,
+      "input_tokens": 333,
+      "output_tokens": 17,
+      "calls": 2
+    },
+    {
+      "id": "unknown-cause",
+      "status": "succeeded",
+      "completed": true,
+      "expected": 1,
+      "covered": 1,
+      "claims": [
+        {
+          "id": "source-1:1",
+          "kind": "fact",
+          "quote": "The investigator could not determine the cause.",
+          "exact": true,
+          "supported": true,
+          "gold_match": true
+        }
+      ],
+      "report": "# Report\n\n## Question\nWhat does the note establish about the cause?\n\n## Findings\n- [source-1:1] The investigator could not determine the cause.\n\n## Source recommendations\nNo supported recommendation.\n\n## Limits\nSource quotations only. External accuracy and relevance require review. Context lines: 0. Unclassified lines: 0. Lines outside input bounds: 0. Claims outside report budget: 0.",
+      "latency_ms": 1156.87,
+      "input_tokens": 190,
+      "output_tokens": 6,
+      "calls": 1
+    },
+    {
+      "id": "mixed-language",
+      "status": "succeeded",
+      "completed": false,
+      "expected": 2,
+      "covered": 0,
+      "claims": [],
+      "report": "# Report\n\n## Question\nQuote the delivery dates in the two dispatch notes.\n\n## Findings\nNo supported factual finding.\n\n## Source recommendations\nNo supported recommendation.\n\n## Limits\nSource quotations only. External accuracy and relevance require review. Context lines: 2. Unclassified lines: 0. Lines outside input bounds: 0. Claims outside report budget: 0.",
+      "latency_ms": 5467.81,
+      "input_tokens": 638,
+      "output_tokens": 30,
+      "calls": 4
+    },
+    {
+      "id": "unassigned-action",
+      "status": "succeeded",
+      "completed": false,
+      "expected": 2,
+      "covered": 1,
+      "claims": [
+        {
+          "id": "source-1:2",
+          "kind": "recommendation",
+          "quote": "Follow-up: log the calibration reading before dispatch.",
+          "exact": true,
+          "supported": true,
+          "gold_match": true
+        }
+      ],
+      "report": "# Report\n\n## Question\nSummarize the sign-off and the assigned follow-up.\n\n## Findings\nNo supported factual finding.\n\n## Source recommendations\n- [source-1:2] Follow-up: log the calibration reading before dispatch.\n\n## Limits\nSource quotations only. External accuracy and relevance require review. Context lines: 1. Unclassified lines: 0. Lines outside input bounds: 0. Claims outside report budget: 0.",
+      "latency_ms": 3280.99,
+      "input_tokens": 336,
+      "output_tokens": 18,
+      "calls": 2
+    }
+  ],
+  "totals": {
+    "cases": 8,
+    "workflow_success": 8,
+    "task_complete": 3,
+    "claims": 8,
+    "citation_supported": 8,
+    "relevant_and_correctly_typed": 7,
+    "factual_claims": 6,
+    "supported_facts": 6,
+    "unsupported": 0,
+    "unsupported_recommendations": 0,
+    "expected": 12,
+    "covered": 7,
+    "median_latency_ms": 3966.975,
+    "calls": 19,
+    "input_tokens": 3115,
+    "output_tokens": 152
+  }
+}

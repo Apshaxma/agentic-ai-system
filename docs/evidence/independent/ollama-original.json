@@ -1,0 +1,208 @@
+{
+  "environment": {
+    "python": "3.12.15",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "sqlite": "3.53.1"
+  },
+  "provider": "ollama",
+  "model": "qwen2.5:0.5b",
+  "anchors_passed": 14,
+  "anchors_total": 15,
+  "workflows": {
+    "research": {
+      "status": "succeeded",
+      "wall_ms": 8409.46,
+      "anchor_checks": {
+        "daylight": true,
+        "shade": true,
+        "interconnection": true,
+        "night": true,
+        "transmission": true,
+        "contract": true
+      },
+      "structural_checks": {
+        "## Question": true,
+        "## Findings": true,
+        "## Limits": true
+      },
+      "validator_output": "Report citations, rendered statements and omission counts verified.",
+      "report": "# Report\n\n## Question\nHow should a campus choose between rooftop solar and a share in offshore wind?\n\n## Findings\n- [source-1:2] Rooftop solar production is highest during daylight and varies with shade.\n- [source-2:2] Offshore wind production varies with wind conditions and can continue at night.\n\n## Source recommendations\n- [source-1:3] A site survey should check roof condition, usable area, and grid interconnection.\n- [source-2:3] A procurement comparison should include transmission costs and contract terms.\n\n## Limits\nSource quotations only. External accuracy and relevance require review. Context lines: 2. Unclassified lines: 0. Lines outside input bounds: 0. Claims outside report budget: 0.",
+      "nodes": {
+        "analyze": {
+          "status": "succeeded",
+          "error": null,
+          "latency_ms": 4.769,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null
+          }
+        },
+        "source-1": {
+          "status": "succeeded",
+          "error": null,
+          "latency_ms": 5003.3,
+          "usage": {
+            "input_tokens": 362,
+            "output_tokens": 23
+          }
+        },
+        "source-2": {
+          "status": "succeeded",
+          "error": null,
+          "latency_ms": 3351.907,
+          "usage": {
+            "input_tokens": 356,
+            "output_tokens": 23
+          }
+        },
+        "validate": {
+          "status": "succeeded",
+          "error": null,
+          "latency_ms": 0.224,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null
+          }
+        },
+        "write": {
+          "status": "succeeded",
+          "error": null,
+          "latency_ms": 5.627,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null
+          }
+        }
+      }
+    },
+    "document": {
+      "status": "succeeded",
+      "wall_ms": 9521.084,
+      "anchor_checks": {
+        "6,000": true,
+        "09:24": true,
+        "10:05": true,
+        "queue-age": true
+      },
+      "structural_checks": {
+        "## Question": true,
+        "## Findings": true,
+        "## Limits": true
+      },
+      "validator_output": "Report citations, rendered statements and omission counts verified.",
+      "report": "# Report\n\n## Question\nWhat decisions and follow-ups should the reliability team take from this incident?\n\n## Findings\n- [source-1:2] At 09:10 a document-indexing worker backlog crossed 6,000 jobs.\n- [source-1:3] The operator paused scheduled imports at 09:24.\n- [source-1:4] The queue returned to normal at 10:05.\n\n## Source recommendations\n- [source-1:5] Action: add a queue-age alert and rehearse import pause before the next bulk upload.\n\n## Limits\nSource quotations only. External accuracy and relevance require review. Context lines: 1. Unclassified lines: 0. Lines outside input bounds: 0. Claims outside report budget: 0.",
+      "nodes": {
+        "analyze": {
+          "status": "succeeded",
+          "error": null,
+          "latency_ms": 0.164,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null
+          }
+        },
+        "source-1": {
+          "status": "succeeded",
+          "error": null,
+          "latency_ms": 9513.469,
+          "usage": {
+            "input_tokens": 458,
+            "output_tokens": 51
+          }
+        },
+        "validate": {
+          "status": "succeeded",
+          "error": null,
+          "latency_ms": 0.205,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null
+          }
+        },
+        "write": {
+          "status": "succeeded",
+          "error": null,
+          "latency_ms": 0.518,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null
+          }
+        }
+      }
+    },
+    "report": {
+      "status": "succeeded",
+      "wall_ms": 12897.187,
+      "anchor_checks": {
+        "99.9": true,
+        "two alerts": false,
+        "failover": true,
+        "three tickets": true,
+        "queue-age": true
+      },
+      "structural_checks": {
+        "## Question": true,
+        "## Findings": true,
+        "## Limits": true
+      },
+      "validator_output": "Report citations, rendered statements and omission counts verified.",
+      "report": "# Report\n\n## Question\nPrepare a weekly service reliability brief from the supplied operational notes.\n\n## Findings\n- [source-1:1] Synthetic reliability log\n- [source-1:2] The API met its 99.9% availability target in the reporting window.\n- [source-2:1] Synthetic customer support digest\n- [source-2:2] Three tickets reported delayed exports.\n\n## Source recommendations\n- [source-1:4] Next action: record observed failover duration in the runbook.\n- [source-2:4] Next action: publish the export queue-age metric.\n\n## Limits\nSource quotations only. External accuracy and relevance require review. Context lines: 0. Unclassified lines: 2. Lines outside input bounds: 0. Claims outside report budget: 0.",
+      "nodes": {
+        "analyze": {
+          "status": "succeeded",
+          "error": null,
+          "latency_ms": 0.429,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null
+          }
+        },
+        "export": {
+          "status": "succeeded",
+          "error": null,
+          "latency_ms": 3.898,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null
+          }
+        },
+        "source-1": {
+          "status": "succeeded",
+          "error": null,
+          "latency_ms": 6407.767,
+          "usage": {
+            "input_tokens": 397,
+            "output_tokens": 39
+          }
+        },
+        "source-2": {
+          "status": "succeeded",
+          "error": null,
+          "latency_ms": 6457.349,
+          "usage": {
+            "input_tokens": 384,
+            "output_tokens": 39
+          }
+        },
+        "validate": {
+          "status": "succeeded",
+          "error": null,
+          "latency_ms": 0.89,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null
+          }
+        },
+        "write": {
+          "status": "succeeded",
+          "error": null,
+          "latency_ms": 0.511,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null
+          }
+        }
+      }
+    }
+  }
+}

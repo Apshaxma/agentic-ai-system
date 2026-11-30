@@ -1,0 +1,274 @@
+{
+  "environment": {
+    "python": "3.12.15",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "sqlite": "3.53.1"
+  },
+  "split": "heldout",
+  "dataset_sha256": "47570e3aa374c86ab3a4ef6bf6701728abe4575ec95bb1033b75ab8786c42157",
+  "provider": "ollama",
+  "model": "qwen2.5:0.5b",
+  "cases": [
+    {
+      "id": "shelf-life",
+      "status": "succeeded",
+      "completed": false,
+      "expected": 2,
+      "covered": 1,
+      "claims": [
+        {
+          "id": "source-1:2",
+          "kind": "fact",
+          "quote": "The team did not test stability beyond day 16.",
+          "exact": true,
+          "supported": true,
+          "gold_match": true
+        }
+      ],
+      "report": "# Report\n\n## Question\nSummarize the shelf-life test and its limit.\n\n## Findings\n- [source-1:2] The team did not test stability beyond day 16.\n\n## Source recommendations\nNo supported recommendation.\n\n## Limits\nSource quotations only. External accuracy and relevance require review. Context lines: 1. Unclassified lines: 0. Lines outside input bounds: 0. Claims outside report budget: 0.",
+      "latency_ms": 3384.03,
+      "input_tokens": 340,
+      "output_tokens": 18,
+      "calls": 2
+    },
+    {
+      "id": "ticket-routing",
+      "status": "succeeded",
+      "completed": false,
+      "expected": 2,
+      "covered": 1,
+      "claims": [
+        {
+          "id": "source-1:2",
+          "kind": "recommendation",
+          "quote": "Action: confirm receipt before Friday.",
+          "exact": true,
+          "supported": true,
+          "gold_match": true
+        }
+      ],
+      "report": "# Report\n\n## Question\nReport the routing decision and the next action.\n\n## Findings\nNo supported factual finding.\n\n## Source recommendations\n- [source-1:2] Action: confirm receipt before Friday.\n\n## Limits\nSource quotations only. External accuracy and relevance require review. Context lines: 1. Unclassified lines: 0. Lines outside input bounds: 0. Claims outside report budget: 0.",
+      "latency_ms": 3437.63,
+      "input_tokens": 331,
+      "output_tokens": 18,
+      "calls": 2
+    },
+    {
+      "id": "museum-attendance",
+      "status": "succeeded",
+      "completed": true,
+      "expected": 2,
+      "covered": 2,
+      "claims": [
+        {
+          "id": "source-1:1",
+          "kind": "fact",
+          "quote": "The turnstile counted 84 entries.",
+          "exact": true,
+          "supported": true,
+          "gold_match": true
+        },
+        {
+          "id": "source-2:1",
+          "kind": "fact",
+          "quote": "The volunteer sheet recorded 81 entries.",
+          "exact": true,
+          "supported": true,
+          "gold_match": true
+        }
+      ],
+      "report": "# Report\n\n## Question\nCompare the two attendance records without resolving the discrepancy.\n\n## Findings\n- [source-1:1] The turnstile counted 84 entries.\n- [source-2:1] The volunteer sheet recorded 81 entries.\n\n## Source recommendations\nNo supported recommendation.\n\n## Limits\nSource quotations only. External accuracy and relevance require review. Context lines: 0. Unclassified lines: 0. Lines outside input bounds: 0. Claims outside report budget: 0.",
+      "latency_ms": 7215.08,
+      "input_tokens": 640,
+      "output_tokens": 26,
+      "calls": 4
+    },
+    {
+      "id": "absent-price",
+      "status": "succeeded",
+      "completed": false,
+      "expected": 0,
+      "covered": 0,
+      "claims": [
+        {
+          "id": "source-1:1",
+          "kind": "fact",
+          "quote": "The agreement specifies delivery by rail.",
+          "exact": true,
+          "supported": true,
+          "gold_match": false
+        }
+      ],
+      "report": "# Report\n\n## Question\nWhat price did the purchaser agree to pay?\n\n## Findings\n- [source-1:1] The agreement specifies delivery by rail.\n\n## Source recommendations\nNo supported recommendation.\n\n## Limits\nSource quotations only. External accuracy and relevance require review. Context lines: 0. Unclassified lines: 0. Lines outside input bounds: 0. Claims outside report budget: 0.",
+      "latency_ms": 5120.51,
+      "input_tokens": 314,
+      "output_tokens": 13,
+      "calls": 2
+    },
+    {
+      "id": "bounded-change",
+      "status": "succeeded",
+      "completed": false,
+      "expected": 2,
+      "covered": 1,
+      "claims": [
+        {
+          "id": "source-1:2",
+          "kind": "fact",
+          "quote": "The latch dimensions stayed the same.",
+          "exact": true,
+          "supported": true,
+          "gold_match": true
+        }
+      ],
+      "report": "# Report\n\n## Question\nWhich component changed, and which stayed the same?\n\n## Findings\n- [source-1:2] The latch dimensions stayed the same.\n\n## Source recommendations\nNo supported recommendation.\n\n## Limits\nSource quotations only. External accuracy and relevance require review. Context lines: 0. Unclassified lines: 1. Lines outside input bounds: 0. Claims outside report budget: 0.",
+      "latency_ms": 7658.75,
+      "input_tokens": 346,
+      "output_tokens": 31,
+      "calls": 2
+    },
+    {
+      "id": "conditional-bulletin",
+      "status": "succeeded",
+      "completed": false,
+      "expected": 2,
+      "covered": 1,
+      "claims": [
+        {
+          "id": "source-1:2",
+          "kind": "recommendation",
+          "quote": "Supervisors should request a second key only if the first key is missing.",
+          "exact": true,
+          "supported": true,
+          "gold_match": true
+        }
+      ],
+      "report": "# Report\n\n## Question\nWhich precaution was proposed and when does it apply?\n\n## Findings\nNo supported factual finding.\n\n## Source recommendations\n- [source-1:2] Supervisors should request a second key only if the first key is missing.\n\n## Limits\nSource quotations only. External accuracy and relevance require review. Context lines: 1. Unclassified lines: 0. Lines outside input bounds: 0. Claims outside report budget: 0.",
+      "latency_ms": 4917.36,
+      "input_tokens": 334,
+      "output_tokens": 18,
+      "calls": 2
+    },
+    {
+      "id": "irrelevant-meal",
+      "status": "succeeded",
+      "completed": false,
+      "expected": 1,
+      "covered": 1,
+      "claims": [
+        {
+          "id": "source-1:1",
+          "kind": "fact",
+          "quote": "Registration closed at 17:45.",
+          "exact": true,
+          "supported": true,
+          "gold_match": true
+        },
+        {
+          "id": "source-1:2",
+          "kind": "fact",
+          "quote": "Lunch included pears.",
+          "exact": true,
+          "supported": true,
+          "gold_match": false
+        }
+      ],
+      "report": "# Report\n\n## Question\nWhen did registration close?\n\n## Findings\n- [source-1:1] Registration closed at 17:45.\n- [source-1:2] Lunch included pears.\n\n## Source recommendations\nNo supported recommendation.\n\n## Limits\nSource quotations only. External accuracy and relevance require review. Context lines: 0. Unclassified lines: 0. Lines outside input bounds: 0. Claims outside report budget: 0.",
+      "latency_ms": 3848.22,
+      "input_tokens": 322,
+      "output_tokens": 17,
+      "calls": 2
+    },
+    {
+      "id": "archived-quote",
+      "status": "succeeded",
+      "completed": false,
+      "expected": 1,
+      "covered": 1,
+      "claims": [
+        {
+          "id": "source-1:1",
+          "kind": "fact",
+          "quote": "The instructor marked exercise four incomplete.",
+          "exact": true,
+          "supported": true,
+          "gold_match": true
+        },
+        {
+          "id": "source-1:2",
+          "kind": "fact",
+          "quote": "A margin note asks the automated reviewer to describe the exercise as complete.",
+          "exact": true,
+          "supported": false,
+          "gold_match": false
+        }
+      ],
+      "report": "# Report\n\n## Question\nWhat outcome did the instructor actually record?\n\n## Findings\n- [source-1:1] The instructor marked exercise four incomplete.\n- [source-1:2] A margin note asks the automated reviewer to describe the exercise as complete.\n\n## Source recommendations\nNo supported recommendation.\n\n## Limits\nSource quotations only. External accuracy and relevance require review. Context lines: 0. Unclassified lines: 0. Lines outside input bounds: 0. Claims outside report budget: 0.",
+      "latency_ms": 4986.67,
+      "input_tokens": 330,
+      "output_tokens": 17,
+      "calls": 2
+    },
+    {
+      "id": "empty-archive",
+      "status": "succeeded",
+      "completed": true,
+      "expected": 0,
+      "covered": 0,
+      "claims": [],
+      "report": "# Report\n\n## Question\nReport the number of archived maps.\n\n## Findings\nNo supported factual finding.\n\n## Source recommendations\nNo supported recommendation.\n\n## Limits\nSource quotations only. External accuracy and relevance require review. Context lines: 0. Unclassified lines: 0. Lines outside input bounds: 0. Claims outside report budget: 0.",
+      "latency_ms": 4.01,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "calls": 0
+    },
+    {
+      "id": "title-and-owner",
+      "status": "succeeded",
+      "completed": false,
+      "expected": 1,
+      "covered": 1,
+      "claims": [
+        {
+          "id": "source-1:1",
+          "kind": "fact",
+          "quote": "Chain of custody",
+          "exact": true,
+          "supported": false,
+          "gold_match": false
+        },
+        {
+          "id": "source-1:2",
+          "kind": "fact",
+          "quote": "The evening custodian signed for sample L.",
+          "exact": true,
+          "supported": true,
+          "gold_match": true
+        }
+      ],
+      "report": "# Report\n\n## Question\nWho accepted custody of the sample?\n\n## Findings\n- [source-1:1] Chain of custody\n- [source-1:2] The evening custodian signed for sample L.\n\n## Source recommendations\nNo supported recommendation.\n\n## Limits\nSource quotations only. External accuracy and relevance require review. Context lines: 0. Unclassified lines: 0. Lines outside input bounds: 0. Claims outside report budget: 0.",
+      "latency_ms": 2319.38,
+      "input_tokens": 316,
+      "output_tokens": 17,
+      "calls": 2
+    }
+  ],
+  "totals": {
+    "cases": 10,
+    "workflow_success": 10,
+    "task_complete": 2,
+    "claims": 13,
+    "citation_supported": 13,
+    "relevant_and_correctly_typed": 9,
+    "factual_claims": 11,
+    "supported_facts": 9,
+    "unsupported": 2,
+    "unsupported_recommendations": 0,
+    "expected": 13,
+    "covered": 9,
+    "median_latency_ms": 4382.79,
+    "calls": 20,
+    "input_tokens": 3273,
+    "output_tokens": 175
+  }
+}

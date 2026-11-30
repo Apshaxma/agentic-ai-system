@@ -1,0 +1,562 @@
+[
+  {
+    "name": "annotated-doc",
+    "version": "0.0.7",
+    "declared_license": "MIT",
+    "notice_files": [
+      "annotated_doc-0.0.7.dist-info/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "annotated-types",
+    "version": "0.8.0",
+    "declared_license": "MIT",
+    "notice_files": [
+      "annotated_types-0.8.0.dist-info/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "anyio",
+    "version": "4.16.0",
+    "declared_license": "MIT",
+    "notice_files": [
+      "anyio-4.16.0.dist-info/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "ast_serialize",
+    "version": "0.13.1",
+    "declared_license": "MIT",
+    "notice_files": [
+      "ast_serialize-0.13.1.dist-info/licenses/LICENSE",
+      "ast_serialize-0.13.1.dist-info/licenses/crates/LICENSE"
+    ]
+  },
+  {
+    "name": "boolean.py",
+    "version": "5.0",
+    "declared_license": "BSD-2-Clause",
+    "notice_files": [
+      "boolean_py-5.0.dist-info/licenses/CHANGELOG.rst",
+      "boolean_py-5.0.dist-info/licenses/LICENSE.txt",
+      "boolean_py-5.0.dist-info/licenses/README.rst"
+    ]
+  },
+  {
+    "name": "CacheControl",
+    "version": "0.15.0",
+    "declared_license": "Apache-2.0",
+    "notice_files": [
+      "cachecontrol-0.15.0.dist-info/licenses/LICENSE.txt"
+    ]
+  },
+  {
+    "name": "certifi",
+    "version": "2026.11.20",
+    "declared_license": "MPL-2.0",
+    "notice_files": [
+      "certifi-2026.11.20.dist-info/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "charset-normalizer",
+    "version": "3.5.3",
+    "declared_license": "MIT",
+    "notice_files": [
+      "charset_normalizer-3.5.3.dist-info/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "click",
+    "version": "8.5.1",
+    "declared_license": "BSD-3-Clause",
+    "notice_files": [
+      "click-8.5.1.dist-info/licenses/LICENSE.txt"
+    ]
+  },
+  {
+    "name": "coverage",
+    "version": "7.18.0",
+    "declared_license": "Apache-2.0",
+    "notice_files": [
+      "coverage-7.18.0.dist-info/licenses/LICENSE.txt",
+      "coverage-7.18.0.dist-info/licenses/NOTICE.txt"
+    ]
+  },
+  {
+    "name": "cyclonedx-python-lib",
+    "version": "11.13.0",
+    "declared_license": "Apache-2.0",
+    "notice_files": [
+      "cyclonedx/contrib/license/__init__.py",
+      "cyclonedx/contrib/license/exceptions.py",
+      "cyclonedx/contrib/license/factories.py",
+      "cyclonedx/factory/license.py",
+      "cyclonedx/model/license.py",
+      "cyclonedx_python_lib-11.13.0.dist-info/licenses/LICENSE",
+      "cyclonedx_python_lib-11.13.0.dist-info/licenses/NOTICE"
+    ]
+  },
+  {
+    "name": "defusedxml",
+    "version": "0.7.1",
+    "declared_license": "PSFL",
+    "notice_files": [
+      "defusedxml-0.7.1.dist-info/LICENSE"
+    ]
+  },
+  {
+    "name": "fastapi",
+    "version": "0.165.0",
+    "declared_license": "MIT",
+    "notice_files": [
+      "fastapi-0.165.0.dist-info/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "filelock",
+    "version": "4.3.2",
+    "declared_license": "MIT",
+    "notice_files": [
+      "filelock-4.3.2.dist-info/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "greenlet",
+    "version": "3.5.6",
+    "declared_license": "MIT AND PSF-2.0",
+    "notice_files": [
+      "greenlet-3.5.6.dist-info/licenses/LICENSE",
+      "greenlet-3.5.6.dist-info/licenses/LICENSE.PSF"
+    ]
+  },
+  {
+    "name": "h11",
+    "version": "0.16.0",
+    "declared_license": "MIT",
+    "notice_files": [
+      "h11-0.16.0.dist-info/licenses/LICENSE.txt"
+    ]
+  },
+  {
+    "name": "httpcore",
+    "version": "1.0.9",
+    "declared_license": "BSD-3-Clause",
+    "notice_files": [
+      "httpcore-1.0.9.dist-info/licenses/LICENSE.md"
+    ]
+  },
+  {
+    "name": "httpx",
+    "version": "0.29.0",
+    "declared_license": "BSD-3-Clause",
+    "notice_files": [
+      "httpx-0.29.0.dist-info/licenses/LICENSE.md"
+    ]
+  },
+  {
+    "name": "idna",
+    "version": "3.20",
+    "declared_license": "BSD-3-Clause",
+    "notice_files": [
+      "idna-3.20.dist-info/licenses/LICENSE.md"
+    ]
+  },
+  {
+    "name": "iniconfig",
+    "version": "2.3.1",
+    "declared_license": "MIT",
+    "notice_files": [
+      "iniconfig-2.3.1.dist-info/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "librt",
+    "version": "0.17.0",
+    "declared_license": "MIT",
+    "notice_files": [
+      "librt-0.17.0.dist-info/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "license-expression",
+    "version": "30.4.4",
+    "declared_license": "Apache-2.0",
+    "notice_files": [
+      "license_expression-30.4.4.dist-info/INSTALLER",
+      "license_expression-30.4.4.dist-info/METADATA",
+      "license_expression-30.4.4.dist-info/RECORD",
+      "license_expression-30.4.4.dist-info/REQUESTED",
+      "license_expression-30.4.4.dist-info/WHEEL",
+      "license_expression-30.4.4.dist-info/licenses/AUTHORS.rst",
+      "license_expression-30.4.4.dist-info/licenses/CHANGELOG.rst",
+      "license_expression-30.4.4.dist-info/licenses/CODE_OF_CONDUCT.rst",
+      "license_expression-30.4.4.dist-info/licenses/NOTICE",
+      "license_expression-30.4.4.dist-info/licenses/README.rst",
+      "license_expression-30.4.4.dist-info/licenses/apache-2.0.LICENSE",
+      "license_expression-30.4.4.dist-info/top_level.txt",
+      "license_expression/__init__.py",
+      "license_expression/_pyahocorasick.ABOUT",
+      "license_expression/_pyahocorasick.py",
+      "license_expression/data/cc-by-4.0.LICENSE",
+      "license_expression/data/license_key_index.json.ABOUT",
+      "license_expression/data/scancode-licensedb-index.json"
+    ]
+  },
+  {
+    "name": "markdown-it-py",
+    "version": "4.3.0",
+    "declared_license": "MIT License",
+    "notice_files": [
+      "markdown_it_py-4.3.0.dist-info/licenses/LICENSE",
+      "markdown_it_py-4.3.0.dist-info/licenses/LICENSE.markdown-it"
+    ]
+  },
+  {
+    "name": "mdurl",
+    "version": "0.1.2",
+    "declared_license": "MIT License",
+    "notice_files": [
+      "mdurl-0.1.2.dist-info/LICENSE"
+    ]
+  },
+  {
+    "name": "msgpack",
+    "version": "1.2.4",
+    "declared_license": "Apache-2.0",
+    "notice_files": [
+      "msgpack-1.2.4.dist-info/licenses/COPYING"
+    ]
+  },
+  {
+    "name": "mypy",
+    "version": "2.4.1",
+    "declared_license": "MIT",
+    "notice_files": [
+      "mypy-2.4.1.dist-info/licenses/LICENSE",
+      "mypy-2.4.1.dist-info/licenses/mypy/typeshed/LICENSE",
+      "mypy/typeshed/LICENSE"
+    ]
+  },
+  {
+    "name": "mypy_extensions",
+    "version": "1.2.0",
+    "declared_license": "MIT",
+    "notice_files": [
+      "mypy_extensions-1.2.0.dist-info/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "opentelemetry-api",
+    "version": "1.45.2",
+    "declared_license": "Apache-2.0",
+    "notice_files": [
+      "opentelemetry_api-1.45.2.dist-info/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "packageurl-python",
+    "version": "0.17.6",
+    "declared_license": "MIT",
+    "notice_files": []
+  },
+  {
+    "name": "packaging",
+    "version": "26.4",
+    "declared_license": "Apache-2.0 OR BSD-2-Clause",
+    "notice_files": [
+      "packaging-26.4.dist-info/licenses/LICENSE",
+      "packaging-26.4.dist-info/licenses/LICENSE.APACHE",
+      "packaging-26.4.dist-info/licenses/LICENSE.BSD",
+      "packaging/licenses/__init__.py",
+      "packaging/licenses/_spdx.py"
+    ]
+  },
+  {
+    "name": "pathspec",
+    "version": "1.1.1",
+    "declared_license": "Mozilla Public License 2.0 (MPL 2.0)",
+    "notice_files": [
+      "pathspec-1.1.1.dist-info/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "pip",
+    "version": "26.3",
+    "declared_license": "MIT",
+    "notice_files": [
+      "pip-26.3.dist-info/licenses/AUTHORS.txt",
+      "pip-26.3.dist-info/licenses/LICENSE.txt",
+      "pip-26.3.dist-info/licenses/src/pip/_vendor/cachecontrol/LICENSE.txt",
+      "pip-26.3.dist-info/licenses/src/pip/_vendor/certifi/LICENSE",
+      "pip-26.3.dist-info/licenses/src/pip/_vendor/distlib/LICENSE.txt",
+      "pip-26.3.dist-info/licenses/src/pip/_vendor/distro/LICENSE",
+      "pip-26.3.dist-info/licenses/src/pip/_vendor/idna/LICENSE.md",
+      "pip-26.3.dist-info/licenses/src/pip/_vendor/msgpack/COPYING",
+      "pip-26.3.dist-info/licenses/src/pip/_vendor/packaging/LICENSE",
+      "pip-26.3.dist-info/licenses/src/pip/_vendor/packaging/LICENSE.APACHE",
+      "pip-26.3.dist-info/licenses/src/pip/_vendor/packaging/LICENSE.BSD",
+      "pip-26.3.dist-info/licenses/src/pip/_vendor/pkg_resources/LICENSE",
+      "pip-26.3.dist-info/licenses/src/pip/_vendor/platformdirs/LICENSE",
+      "pip-26.3.dist-info/licenses/src/pip/_vendor/pygments/LICENSE",
+      "pip-26.3.dist-info/licenses/src/pip/_vendor/pyproject_hooks/LICENSE",
+      "pip-26.3.dist-info/licenses/src/pip/_vendor/requests/LICENSE",
+      "pip-26.3.dist-info/licenses/src/pip/_vendor/resolvelib/LICENSE",
+      "pip-26.3.dist-info/licenses/src/pip/_vendor/rich/LICENSE",
+      "pip-26.3.dist-info/licenses/src/pip/_vendor/tomli/LICENSE",
+      "pip-26.3.dist-info/licenses/src/pip/_vendor/tomli_w/LICENSE",
+      "pip-26.3.dist-info/licenses/src/pip/_vendor/truststore/LICENSE",
+      "pip-26.3.dist-info/licenses/src/pip/_vendor/urllib3/LICENSE.txt",
+      "pip/_vendor/cachecontrol/LICENSE.txt",
+      "pip/_vendor/certifi/LICENSE",
+      "pip/_vendor/distlib/LICENSE.txt",
+      "pip/_vendor/distro/LICENSE",
+      "pip/_vendor/idna/LICENSE.md",
+      "pip/_vendor/msgpack/COPYING",
+      "pip/_vendor/packaging/LICENSE",
+      "pip/_vendor/packaging/LICENSE.APACHE",
+      "pip/_vendor/packaging/LICENSE.BSD",
+      "pip/_vendor/packaging/licenses/__init__.py",
+      "pip/_vendor/packaging/licenses/_spdx.py",
+      "pip/_vendor/pkg_resources/LICENSE",
+      "pip/_vendor/platformdirs/LICENSE",
+      "pip/_vendor/pygments/LICENSE",
+      "pip/_vendor/pyproject_hooks/LICENSE",
+      "pip/_vendor/requests/LICENSE",
+      "pip/_vendor/resolvelib/LICENSE",
+      "pip/_vendor/rich/LICENSE",
+      "pip/_vendor/tomli/LICENSE",
+      "pip/_vendor/tomli_w/LICENSE",
+      "pip/_vendor/truststore/LICENSE",
+      "pip/_vendor/urllib3/LICENSE.txt"
+    ]
+  },
+  {
+    "name": "pip-requirements-parser",
+    "version": "32.0.1",
+    "declared_license": "MIT",
+    "notice_files": [
+      "pip_requirements_parser-32.0.1.dist-info/mit.LICENSE"
+    ]
+  },
+  {
+    "name": "pip_api",
+    "version": "0.0.35",
+    "declared_license": "Apache License",
+    "notice_files": [
+      "pip_api-0.0.35.dist-info/licenses/LICENSE",
+      "pip_api/_vendor/packaging/licenses/__init__.py",
+      "pip_api/_vendor/packaging/licenses/_spdx.py"
+    ]
+  },
+  {
+    "name": "pip_audit",
+    "version": "2.10.1",
+    "declared_license": "Apache Software License",
+    "notice_files": [
+      "pip_audit-2.10.1.dist-info/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "platformdirs",
+    "version": "4.14.9",
+    "declared_license": "MIT",
+    "notice_files": [
+      "platformdirs-4.14.9.dist-info/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "playwright",
+    "version": "1.65.2",
+    "declared_license": "Apache-2.0",
+    "notice_files": [
+      "playwright-1.65.2.dist-info/licenses/LICENSE",
+      "playwright/driver/LICENSE",
+      "playwright/driver/package/LICENSE",
+      "playwright/driver/package/NOTICE",
+      "playwright/driver/package/ThirdPartyNotices.txt",
+      "playwright/driver/package/lib/serverRegistry.js.LICENSE",
+      "playwright/driver/package/lib/utilsBundle.js.LICENSE",
+      "playwright/driver/package/lib/webp_codec.LICENSE"
+    ]
+  },
+  {
+    "name": "pluggy",
+    "version": "1.7.0",
+    "declared_license": "MIT",
+    "notice_files": [
+      "pluggy-1.7.0.dist-info/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "py-serializable",
+    "version": "2.2.0",
+    "declared_license": "Apache-2.0",
+    "notice_files": [
+      "py_serializable-2.2.0.dist-info/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "pydantic",
+    "version": "2.14.4",
+    "declared_license": "MIT",
+    "notice_files": [
+      "pydantic-2.14.4.dist-info/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "pydantic-settings",
+    "version": "2.16.3",
+    "declared_license": "MIT",
+    "notice_files": [
+      "pydantic_settings-2.16.3.dist-info/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "pydantic_core",
+    "version": "2.50.5",
+    "declared_license": "MIT",
+    "notice_files": [
+      "pydantic_core-2.50.5.dist-info/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "Pygments",
+    "version": "2.21.0",
+    "declared_license": "BSD-2-Clause",
+    "notice_files": [
+      "pygments-2.21.0.dist-info/licenses/AUTHORS",
+      "pygments-2.21.0.dist-info/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "pyparsing",
+    "version": "3.3.3",
+    "declared_license": "MIT",
+    "notice_files": [
+      "pyparsing-3.3.3.dist-info/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "pytest",
+    "version": "9.2.0",
+    "declared_license": "MIT",
+    "notice_files": [
+      "pytest-9.2.0.dist-info/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "pytest-asyncio",
+    "version": "1.5.0",
+    "declared_license": "Apache-2.0",
+    "notice_files": [
+      "pytest_asyncio-1.5.0.dist-info/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "pytest-cov",
+    "version": "7.1.0",
+    "declared_license": "MIT",
+    "notice_files": [
+      "pytest_cov-7.1.0.dist-info/licenses/AUTHORS.rst",
+      "pytest_cov-7.1.0.dist-info/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "python-dotenv",
+    "version": "1.2.4",
+    "declared_license": "BSD-3-Clause",
+    "notice_files": [
+      "python_dotenv-1.2.4.dist-info/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "requests",
+    "version": "2.34.2",
+    "declared_license": "Apache-2.0",
+    "notice_files": [
+      "requests-2.34.2.dist-info/licenses/LICENSE",
+      "requests-2.34.2.dist-info/licenses/NOTICE"
+    ]
+  },
+  {
+    "name": "rich",
+    "version": "15.0.0",
+    "declared_license": "MIT",
+    "notice_files": [
+      "rich-15.0.0.dist-info/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "ruff",
+    "version": "0.17.6",
+    "declared_license": "MIT",
+    "notice_files": [
+      "ruff-0.17.6.dist-info/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "sortedcontainers",
+    "version": "2.4.0",
+    "declared_license": "Apache 2.0",
+    "notice_files": [
+      "sortedcontainers-2.4.0.dist-info/LICENSE"
+    ]
+  },
+  {
+    "name": "starlette",
+    "version": "1.10.0",
+    "declared_license": "BSD-3-Clause",
+    "notice_files": [
+      "starlette-1.10.0.dist-info/licenses/LICENSE.md"
+    ]
+  },
+  {
+    "name": "tomli",
+    "version": "2.5.0",
+    "declared_license": "MIT",
+    "notice_files": [
+      "tomli-2.5.0.dist-info/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "tomli_w",
+    "version": "1.2.0",
+    "declared_license": "MIT License",
+    "notice_files": [
+      "tomli_w-1.2.0.dist-info/LICENSE"
+    ]
+  },
+  {
+    "name": "typing-inspection",
+    "version": "0.4.5",
+    "declared_license": "MIT",
+    "notice_files": [
+      "typing_inspection-0.4.5.dist-info/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "typing_extensions",
+    "version": "4.16.0",
+    "declared_license": "PSF-2.0",
+    "notice_files": [
+      "typing_extensions-4.16.0.dist-info/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "urllib3",
+    "version": "2.8.0",
+    "declared_license": "MIT",
+    "notice_files": [
+      "urllib3-2.8.0.dist-info/licenses/LICENSE.txt"
+    ]
+  },
+  {
+    "name": "uvicorn",
+    "version": "0.55.0",
+    "declared_license": "BSD-3-Clause",
+    "notice_files": [
+      "uvicorn-0.55.0.dist-info/licenses/LICENSE.md"
+    ]
+  }
+]

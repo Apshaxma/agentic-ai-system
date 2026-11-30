@@ -1,0 +1,100 @@
+{
+  "environment": {
+    "python": "3.12.15",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "sqlite": "3.53.1"
+  },
+  "warmup_pairs": 1,
+  "measured_pairs": 9,
+  "dag": "16 independent source nodes followed by one fan-in",
+  "mock_io_delay_ms": 40.0,
+  "median": {
+    "1": {
+      "wall_ms": 876.399,
+      "peak_heap_bytes": 141646
+    },
+    "4": {
+      "wall_ms": 221.976,
+      "peak_heap_bytes": 140347
+    }
+  },
+  "samples": {
+    "1": [
+      {
+        "wall_ms": 938.257,
+        "peak_heap_bytes": 143708
+      },
+      {
+        "wall_ms": 885.407,
+        "peak_heap_bytes": 141349
+      },
+      {
+        "wall_ms": 815.621,
+        "peak_heap_bytes": 142651
+      },
+      {
+        "wall_ms": 809.89,
+        "peak_heap_bytes": 139328
+      },
+      {
+        "wall_ms": 937.694,
+        "peak_heap_bytes": 142694
+      },
+      {
+        "wall_ms": 829.636,
+        "peak_heap_bytes": 136615
+      },
+      {
+        "wall_ms": 876.399,
+        "peak_heap_bytes": 141951
+      },
+      {
+        "wall_ms": 1019.564,
+        "peak_heap_bytes": 134833
+      },
+      {
+        "wall_ms": 772.615,
+        "peak_heap_bytes": 141646
+      }
+    ],
+    "4": [
+      {
+        "wall_ms": 289.556,
+        "peak_heap_bytes": 141900
+      },
+      {
+        "wall_ms": 206.484,
+        "peak_heap_bytes": 141994
+      },
+      {
+        "wall_ms": 221.976,
+        "peak_heap_bytes": 139226
+      },
+      {
+        "wall_ms": 301.988,
+        "peak_heap_bytes": 141544
+      },
+      {
+        "wall_ms": 278.668,
+        "peak_heap_bytes": 136779
+      },
+      {
+        "wall_ms": 282.219,
+        "peak_heap_bytes": 141303
+      },
+      {
+        "wall_ms": 206.835,
+        "peak_heap_bytes": 134897
+      },
+      {
+        "wall_ms": 218.417,
+        "peak_heap_bytes": 140347
+      },
+      {
+        "wall_ms": 204.736,
+        "peak_heap_bytes": 133355
+      }
+    ]
+  },
+  "median_speedup": 3.948
+}

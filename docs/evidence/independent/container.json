@@ -1,0 +1,6 @@
+{
+  "image": "sha256:a62287752d205790a05260abb977b981b95c361f977c21525842475662e1a15a",
+  "uid": "10001",
+  "events": 13,
+  "recreated_checkpoint_and_replay_equal": true
+}
