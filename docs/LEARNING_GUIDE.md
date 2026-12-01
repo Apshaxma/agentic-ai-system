@@ -53,3 +53,7 @@ Completing one GET request does not consume a journal entry. Two clients can eac
 - Implement a sensitive test tool that records calls to an in-memory list. Prove no invocation occurs before approval and that denial leaves the list empty.
 - Benchmark widths one and four on both a chain and a fork-join graph. Before measuring, predict the critical path, the longest weighted path through the DAG. Compare the prediction with wall-time medians and explain overhead.
 - Review one real model output against a source by hand. Annotate factual agreement, omissions and unsupported claims independently of the validator's heading checks. Add a fixture representing a new type of failure and keep the baseline result.
+
+## Test your understanding on a real run
+
+Use the [report demonstration](DEMO_GUIDE.md). Before clicking approval, predict which tasks would run again after a restart. Compare that prediction with the interruption assertions in the [process test](../verification/test_system.py). Then grade a completed answer against the original source lines: check whether each citation resolves, whether each line answers the question, and which required lines are absent. Those three checks explain why an engine can succeed while its report fails.
