@@ -30,8 +30,8 @@ uv run --locked --group browser pytest -q \
 
 Both images come from a Chromium session against the real loopback application at `58f9198`, with the synthetic report fixture, a three-second mock delay and a disposable SQLite directory. The browser observed both source nodes running before the first capture and the approval preview before the second.
 
-![Report workflow with both independent source reviews running](../screenshots/report-concurrency.png)
+![Report workflow with both independent source reviews running](assets/dag-execution.png)
 
-![Export waiting for the operator with the report preview visible](../screenshots/report-approval.png)
+![Export waiting for the operator with the report preview visible](assets/approval-flow.png)
 
 [Architecture](architecture.md) · [Model evaluation](EVALUATION_REPORT.md)
